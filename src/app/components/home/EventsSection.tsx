@@ -120,13 +120,7 @@ export default function EventsSection() {
             whileInView="visible"
             viewport={{ once: true }}
           >
-            <Link
-              href="/explore"
-              className="inline-flex items-center gap-3 border-b border-[#a94f2d] pb-2 text-sm font-semibold text-[#a94f2d] transition-all duration-300 hover:gap-5"
-            >
-              Explore More
-              <span>→</span>
-            </Link>
+
           </motion.div>
         </div>
 
@@ -168,10 +162,6 @@ export default function EventsSection() {
                     <h3 className="font-serif text-2xl text-[#29251f]">
                       {item.title}
                     </h3>
-
-                    <span className="text-lg text-[#a94f2d] transition-transform duration-300 group-hover:translate-x-2">
-                      →
-                    </span>
                   </div>
 
                   <p className="mt-3 text-sm leading-7 text-[#786f63]">

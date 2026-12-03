@@ -180,7 +180,7 @@ function SectionHeading({ eyebrow, title, description }: SectionHeadingProps) {
 
 function HeroSection() {
   return (
-    <section className="relative flex min-h-[560px] items-center">
+    <section className="relative flex min-h-[660px] items-center">
       <Image
         src="/images/hero/eventhero.jpg"
         alt="A large gathering of pilgrims at a Kumbh Mela"

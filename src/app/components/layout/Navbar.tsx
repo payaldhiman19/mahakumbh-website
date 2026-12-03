@@ -63,7 +63,7 @@ const navLinks: NavLink[] = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },
   { name: "Events", href: "/events" },
-  { name: "Contact", href: "/contact" },
+  {name: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {
@@ -112,25 +112,27 @@ export default function Navbar() {
 
         {/* Desktop CTA */}
         <Button
-          asChild
+          render={<Link href="/book" />}
           className="hidden rounded-full border border-[#d9b99a] bg-[#f6e8d8] px-6 text-[#b5532f]
             hover:border-[#b5532f] hover:bg-[#b5532f] hover:text-[#faf7f0] lg:inline-flex"
         >
-          <Link href="/plan-your-visit">Plan Your Visit</Link>
+          Start Booking
         </Button>
 
         {/* Mobile menu */}
         <Sheet>
-          <SheetTrigger asChild>
-            <Button
+          <SheetTrigger
+            render={
+              <Button
               variant="outline"
               size="icon"
               aria-label="Open menu"
               className="h-11 w-11 rounded-full border-[#e9dfcf] bg-white/60 text-[#b5532f] lg:hidden"
-            >
-              <Menu size={22} />
-            </Button>
-          </SheetTrigger>
+              >
+                <Menu size={22} />
+              </Button>
+            }
+          />
 
           <SheetContent side="right" className="bg-[#faf7f0] px-6">
             <SheetHeader>
@@ -139,7 +141,7 @@ export default function Navbar() {
 
             <div className="mt-4 flex flex-col gap-1">
               {navLinks.map((link) => (
-                <SheetClose asChild key={link.name}>
+                <SheetClose  key={link.name}>
                   <Link
                     href={link.href}
                     className="rounded-lg px-3 py-3 text-base font-medium text-[#51483e]
@@ -150,14 +152,14 @@ export default function Navbar() {
                 </SheetClose>
               ))}
 
-              <SheetClose asChild>
-                <Button
-                  asChild
-                  className="mt-3 rounded-full bg-[#b5532f] text-[#faf7f0] hover:bg-[#9a4527]"
-                >
-                  <Link href="/plan-your-visit">Plan Your Visit</Link>
-                </Button>
-              </SheetClose>
+              <SheetClose
+                render={
+                  <Button
+                    render={<Link href="/plan-your-visit" />}
+                    className="mt-3 rounded-full bg-[#b5532f] text-[#faf7f0] hover:bg-[#9a4527]"
+                  >Plan Your Visit</Button>
+                }
+              />
             </div>
           </SheetContent>
         </Sheet>

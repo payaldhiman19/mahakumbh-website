@@ -30,7 +30,13 @@ const itemVariants: Variants = {
   },
 };
 
-const contactDetails = [
+
+type contact={
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  title: string;
+  detail: string;
+}
+const contactDetails: contact[] = [
   {
     icon: MapPin,
     title: "Our Location",
@@ -60,7 +66,8 @@ export default function ContactUs() {
     subject: "",
     message: "",
   });
-
+const [loading, setLoading] = useState(false);
+const [response, setResponse] = useState("");
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -70,9 +77,36 @@ export default function ContactUs() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit =async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Contact Form Data:", formData);
+    try{
+      // Here you can handle the form submission, e.g., send the data to an API or email service
+      setLoading(true);
+      setResponse("");
+    const res=await fetch("/api/contact",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify(formData)
+    });
+    const data=await res.json();
+    if(!res.ok){
+      throw new Error(data.message || "Something went wrong");
+    }
+    setResponse("Message sent successfully!");
+    setFormData({
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+    });
+    }catch(error:any){
+      console.error("Error submitting form:", error);
+      setResponse(error.message || "An error occurred while sending the message.");
+    }finally{
+      setLoading(false);
+    }
   };
 
   return (
@@ -219,12 +253,17 @@ export default function ContactUs() {
               </div>
 
               <button
-                type="submit"
-                className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#8f4329] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#71351f]"
-              >
-                Send Message
-                <Send size={16} />
-              </button>
+              type="submit"
+              disabled={loading}
+              className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#8f4329] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#71351f] disabled:cursor-not-allowed disabled:opacity-60">            
+               {loading ? "Sending..." : "Send Message"}
+               <Send size={16} />
+             </button>
+             {response && (
+  <p className="text-sm text-[#65432f]" role="status">
+    {response}
+  </p>
+)}
             </form>
           </motion.div>
         </div>

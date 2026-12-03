@@ -45,8 +45,7 @@ const itemVariants: Variants = {
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[650px] items-center overflow-hidden">
-
+<section className="relative flex min-h-[750px] items-center overflow-hidden">
       {/* Background Image */}
       <motion.div
         variants={backgroundVariants}
@@ -103,10 +102,10 @@ export default function Hero() {
             className="mt-10 flex flex-wrap items-center gap-4"
           >
             <Link
-              href="/plan-your-visit"
+              href="/book"
               className="inline-flex items-center justify-center rounded-full border border-white/80 bg-black/20 px-7 py-3.5 text-sm font-semibold !text-white transition-colors duration-300 hover:bg-white hover:!text-[#29251f]"
             >
-              Plan Your Visit
+              Start Booking
             </Link>
           </motion.div>
 

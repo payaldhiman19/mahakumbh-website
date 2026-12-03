@@ -40,7 +40,7 @@ export default function AboutPage() {
     <main className="overflow-hidden bg-[#faf7f1]">
       {/* Hero */}
       <section
-        className="relative flex min-h-[480px] items-center bg-cover bg-center md:min-h-[580px]"
+        className="relative flex min-h-[480px] items-center bg-cover bg-center md:min-h-[680px]"
         style={{
           backgroundImage: "url('/images/events/amritsanan.jpg')",
         }}

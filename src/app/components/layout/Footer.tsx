@@ -83,8 +83,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="flex flex-col justify-between gap-4 py-6 text-xs text-[#786f63] md:flex-row">
           <p>
-            © {new Date().getFullYear()} Mahakumbh. All rights reserved.
-          </p>
+                  © 2026 Mahakumbh. All rights reserved.          </p>
 
           <p>
             Celebrating Faith, Culture & Spirituality

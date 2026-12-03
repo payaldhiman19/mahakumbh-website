@@ -52,8 +52,6 @@ export default function AboutSection() {
   return (
     <section className="bg-[#faf7f0] px-6 py-16 md:py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2 md:gap-12">
-
-        {/* Image */}
         <motion.div
           variants={imageVariants}
           initial="hidden"
