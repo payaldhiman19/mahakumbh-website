@@ -23,6 +23,7 @@ const ImageSchema=new Schema({
       type: String,
       default: "",
     },
+    sourcePath: { type: String, unique: true, sparse: true },
   },
   { timestamps: true }
 );

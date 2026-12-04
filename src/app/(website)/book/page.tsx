@@ -52,7 +52,10 @@ export default function BookingPage() {
     setLoading(true);
     try {
       const res = await fetch("/api/booking", { method: "POST", body: new FormData(e.currentTarget) });
-      if (!res.ok) throw new Error();
+      const data = await res.json().catch(() => null);
+      if (!res.ok){ setError(data?.message ?? "Something went wrong. Please try again.");
+      return;
+    }
       setDone(true);
     } catch {
       setError("Something went wrong. Please check your details and try again.");

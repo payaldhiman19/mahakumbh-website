@@ -1,10 +1,18 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin, Mail, ArrowUpRight } from "lucide-react";
 
 type FooterLink = {
   name: string;
   href: string;
+};
+
+type ImageItem = {
+  title: string;
+  imageUrl: string;
 };
 
 const footerLinks: FooterLink[] = [
@@ -14,6 +22,40 @@ const footerLinks: FooterLink[] = [
 ];
 
 export default function Footer() {
+  const [logo, setLogo] = useState("");
+
+  useEffect(() => {
+    const fetchLogo = async () => {
+      try {
+        const response = await fetch(
+          "/api/admin/images?section=gallery"
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          console.error("Logo API error:", result.message);
+          return;
+        }
+
+        const logoImage = (result.data || []).find(
+          (image: ImageItem) =>
+            image.title?.trim().toLowerCase() === "mahakumbh logo"
+        );
+
+        if (logoImage) {
+          setLogo(logoImage.imageUrl);
+        } else {
+          console.error("Logo not found:", result.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch logo:", error);
+      }
+    };
+
+    fetchLogo();
+  }, []);
+
   return (
     <footer className="border-t border-[#e5dac9] bg-[#f1eadd] px-6 pt-16 text-[#29251f]">
       <div className="mx-auto max-w-7xl">
@@ -23,7 +65,15 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <Link href="/" className="inline-block">
-              <img src="images/gallery/mahakumbh-logo.svg" alt="Mahakumbh Logo" width={170} height={80} />
+              {logo && (
+                <img
+                  src={logo}
+                  alt="Mahakumbh Logo"
+                  width={170}
+                  height={80}
+                  className="h-auto w-[170px] object-contain"
+                />
+              )}
             </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-7 text-[#786f63]">
@@ -83,7 +133,8 @@ export default function Footer() {
         {/* Copyright */}
         <div className="flex flex-col justify-between gap-4 py-6 text-xs text-[#786f63] md:flex-row">
           <p>
-                  © 2026 Mahakumbh. All rights reserved.          </p>
+            © 2026 Mahakumbh. All rights reserved.
+          </p>
 
           <p>
             Celebrating Faith, Culture & Spirituality

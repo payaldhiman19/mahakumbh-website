@@ -1,5 +1,7 @@
+
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { motion, type Variants } from "framer-motion";
@@ -12,6 +14,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+
+type ImageItem = {
+  title: string;
+  imageUrl: string;
+};
 
 // Navbar animation
 const navbarVariants: Variants = {
@@ -63,10 +70,44 @@ const navLinks: NavLink[] = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },
   { name: "Events", href: "/events" },
-  {name: "Contact", href: "/contact" },
+  { name: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {
+  const [logo, setLogo] = useState("");
+
+  useEffect(() => {
+    const fetchLogo = async () => {
+      try {
+        const response = await fetch(
+          "/api/admin/images?section=gallery"
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          console.error("Failed to fetch logo:", result.message);
+          return;
+        }
+
+        const logoImage = (result.data || []).find(
+          (image: ImageItem) =>
+            image.title?.trim().toLowerCase() === "mahakumbh logo"
+        );
+
+        if (logoImage) {
+          setLogo(logoImage.imageUrl);
+        } else {
+          console.error("Mahakumbh logo not found in gallery");
+        }
+      } catch (error) {
+        console.error("Failed to fetch logo:", error);
+      }
+    };
+
+    fetchLogo();
+  }, []);
+
   return (
     <motion.header
       variants={navbarVariants}
@@ -75,15 +116,19 @@ export default function Navbar() {
       className="sticky top-0 z-50 border-b border-[#e9dfcf] bg-[#faf7f0]/95 backdrop-blur-md"
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+
         {/* Logo */}
         <motion.div variants={logoVariants}>
           <Link href="/" className="flex flex-col">
-            <img
-              src="/images/gallery/mahakumbh-logo.svg"
-              alt="Mahakumbh Logo"
-              width={170}
-              height={80}
-            />
+            {logo && (
+              <img
+                src={logo}
+                alt="Mahakumbh Logo"
+                width={170}
+                height={80}
+                className="h-auto w-[170px] object-contain"
+              />
+            )}
           </Link>
         </motion.div>
 
@@ -124,10 +169,10 @@ export default function Navbar() {
           <SheetTrigger
             render={
               <Button
-              variant="outline"
-              size="icon"
-              aria-label="Open menu"
-              className="h-11 w-11 rounded-full border-[#e9dfcf] bg-white/60 text-[#b5532f] lg:hidden"
+                variant="outline"
+                size="icon"
+                aria-label="Open menu"
+                className="h-11 w-11 rounded-full border-[#e9dfcf] bg-white/60 text-[#b5532f] lg:hidden"
               >
                 <Menu size={22} />
               </Button>
@@ -136,12 +181,14 @@ export default function Navbar() {
 
           <SheetContent side="right" className="bg-[#faf7f0] px-6">
             <SheetHeader>
-              <SheetTitle className="text-[#51483e]">Menu</SheetTitle>
+              <SheetTitle className="text-[#51483e]">
+                Menu
+              </SheetTitle>
             </SheetHeader>
 
             <div className="mt-4 flex flex-col gap-1">
               {navLinks.map((link) => (
-                <SheetClose  key={link.name}>
+                <SheetClose key={link.name}>
                   <Link
                     href={link.href}
                     className="rounded-lg px-3 py-3 text-base font-medium text-[#51483e]
@@ -157,7 +204,9 @@ export default function Navbar() {
                   <Button
                     render={<Link href="/plan-your-visit" />}
                     className="mt-3 rounded-full bg-[#b5532f] text-[#faf7f0] hover:bg-[#9a4527]"
-                  >Plan Your Visit</Button>
+                  >
+                    Plan Your Visit
+                  </Button>
                 }
               />
             </div>

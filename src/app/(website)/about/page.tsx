@@ -1,48 +1,87 @@
+
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 type Place = {
   name: string;
-  image: string;
+  sourcePath: string;
   description: string;
+};
+
+type ImageItem = {
+  title: string;
+  section: string;
+  imageUrl: string;
+  publicId: string;
+  altText: string;
+  sourcePath: string;
 };
 
 const places: Place[] = [
   {
     name: "Anand Bhavan",
-    image: "/images/places/anand-bhavan.jpg",
+    sourcePath: "places/anand-bhavan.jpg",
     description:
       "Explore India's freedom movement through this historic residence and museum.",
   },
   {
     name: "Bade Hanuman Ji",
-    image: "/images/places/hanuman-temple.jpg",
+    sourcePath: "places/hanuman-temple.jpg",
     description:
       "Visit the famous reclining Hanuman temple near the sacred Sangam.",
   },
   {
     name: "Khusro Bagh",
-    image: "/images/places/khusro-bagh.jpg",
+    sourcePath: "places/khusro-bagh.jpg",
     description:
       "Discover beautiful Mughal-era tombs surrounded by a historic garden.",
   },
   {
     name: "Allahabad Fort",
-    image: "/images/places/allahabad-fort.jpg",
+    sourcePath: "places/allahabad-fort.jpg",
     description:
       "Explore a historic fort overlooking the confluence of sacred rivers. Access to some areas is restricted.",
   },
 ];
 
 export default function AboutPage() {
+  const [images, setImages] = useState<ImageItem[]>([]);
+
+  useEffect(() => {
+    const fetchImages = async () => {
+      try {
+        const response = await fetch("/api/admin/images");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch images");
+        }
+
+        const result = await response.json();
+        setImages(result.data ?? []);
+      } catch (error) {
+        console.error("Error fetching About page images:", error);
+      }
+    };
+
+    fetchImages();
+  }, []);
+
+  const getImage = (sourcePath: string) =>
+    images.find((image) => image.sourcePath === sourcePath)?.imageUrl;
+
   return (
     <main className="overflow-hidden bg-[#faf7f1]">
       {/* Hero */}
       <section
         className="relative flex min-h-[480px] items-center bg-cover bg-center md:min-h-[680px]"
         style={{
-          backgroundImage: "url('/images/events/amritsanan.jpg')",
+          backgroundImage: getImage("events/amritsanan.jpg")
+            ? `url('${getImage("events/amritsanan.jpg")}')`
+            : "none",
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#24130e]/90 via-[#24130e]/60 to-black/20" />
@@ -80,13 +119,15 @@ export default function AboutPage() {
             <div className="absolute -left-4 -top-4 h-full w-full border border-[#c49a70]" />
 
             <div className="relative h-[380px] overflow-hidden md:h-[520px]">
-              <Image
-                src="/images/places/trivenisangam.jpg"
-                alt="The sacred Triveni Sangam in Prayagraj"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 hover:scale-105"
-              />
+              {getImage("places/trivenisangam.jpg") && (
+                <Image
+                  src={getImage("places/trivenisangam.jpg")!}
+                  alt="The sacred Triveni Sangam in Prayagraj"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 hover:scale-105"
+                />
+              )}
             </div>
 
             <div className="absolute -bottom-7 -right-3 bg-[#4b2921] px-7 py-5 shadow-xl md:-right-8">
@@ -194,13 +235,15 @@ export default function AboutPage() {
           </div>
 
           <div className="relative h-[380px] overflow-hidden md:h-[520px]">
-            <Image
-              src="/images/places/dip.jpg"
-              alt="Rivers meeting at Triveni Sangam"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover transition-transform duration-700 hover:scale-105"
-            />
+            {getImage("places/dip.jpg") && (
+              <Image
+                src={getImage("places/dip.jpg")!}
+                alt="Rivers meeting at Triveni Sangam"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform duration-700 hover:scale-105"
+              />
+            )}
 
             <div className="absolute bottom-0 left-0 bg-[#432820]/90 px-6 py-4">
               <p className="font-serif text-xl font-medium text-white">
@@ -215,13 +258,15 @@ export default function AboutPage() {
       <section className="bg-[#faf7f1] px-6 py-24 md:py-32">
         <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2">
           <div className="relative h-[400px] overflow-hidden md:h-[540px]">
-            <Image
-              src="/images/gallery/sadhu.jpg"
-              alt="Saints and spiritual leaders at Mahakumbh"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover object-top transition-transform duration-700 hover:scale-105"
-            />
+            {getImage("gallery/sadhu.jpg") && (
+              <Image
+                src={getImage("gallery/sadhu.jpg")!}
+                alt="Saints and spiritual leaders at Mahakumbh"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover object-top transition-transform duration-700 hover:scale-105"
+              />
+            )}
 
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-7">
               <p className="font-serif text-2xl font-medium text-white">
@@ -291,33 +336,40 @@ export default function AboutPage() {
           </div>
 
           <div className="grid items-stretch gap-7 sm:grid-cols-2 lg:grid-cols-4">
-            {places.map((place) => (
-              <Card
-                key={place.name}
-                className="group h-full gap-0 overflow-hidden rounded-none border-0 bg-[#faf7f1] py-0 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
-              >
-                <div className="relative h-[280px] shrink-0 overflow-hidden">
-                  <Image
-                    src={place.image}
-                    alt={place.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 25vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-70" />
-                </div>
+            {places.map((place) => {
+              const imageUrl = getImage(place.sourcePath);
 
-                <CardContent className="flex flex-1 flex-col border-b-2 border-transparent p-6 transition-colors duration-300 group-hover:border-[#a94f2d]">
-                  <h3 className="font-serif text-2xl font-medium text-[#35251f] transition-colors group-hover:text-[#a94f2d]">
-                    {place.name}
-                  </h3>
+              return (
+                <Card
+                  key={place.name}
+                  className="group h-full gap-0 overflow-hidden rounded-none border-0 bg-[#faf7f1] py-0 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
+                >
+                  <div className="relative h-[280px] shrink-0 overflow-hidden">
+                    {imageUrl && (
+                      <Image
+                        src={imageUrl}
+                        alt={place.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                    )}
 
-                  <p className="mt-3 flex-1 text-sm leading-7 text-[#796b60]">
-                    {place.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-70" />
+                  </div>
+
+                  <CardContent className="flex flex-1 flex-col border-b-2 border-transparent p-6 transition-colors duration-300 group-hover:border-[#a94f2d]">
+                    <h3 className="font-serif text-2xl font-medium text-[#35251f] transition-colors group-hover:text-[#a94f2d]">
+                      {place.name}
+                    </h3>
+
+                    <p className="mt-3 flex-1 text-sm leading-7 text-[#796b60]">
+                      {place.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>

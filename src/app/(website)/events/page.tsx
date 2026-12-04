@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useSpring, type Variants } from "framer-motion";
 import {
@@ -15,6 +16,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
+type ImageItem = {
+  sourcePath: string;
+  imageUrl: string;
+};
 
 type ImportantDate = {
   date: string;
@@ -29,7 +34,7 @@ type Highlight = {
   title: string;
   subtitle: string;
   description: string;
-  image: string;
+  sourcePath: string;
 };
 
 const importantDates: ImportantDate[] = [
@@ -91,7 +96,7 @@ const highlights: Highlight[] = [
     subtitle: "Godavari River",
     description:
       "Ramtirth at Ramkund is one of the principal bathing locations during Simhastha. It is an important centre for Vaishnava akhada bathing traditions.",
-    image: "/images/events/ramkund.jpg",
+    sourcePath: "events/ramkund.jpg",
   },
   {
     location: "Trimbakeshwar",
@@ -99,10 +104,9 @@ const highlights: Highlight[] = [
     subtitle: "Kushavarta Tirth",
     description:
       "Located near the Trimbakeshwar Jyotirlinga, Kushavarta Tirth is the sacred bathing location associated with Shaiva akhada traditions.",
-    image: "/images/events/kushavarta.jpg",
+    sourcePath: "events/kushavarta.jpg",
   },
 ];
-
 
 const viewportOnce = { once: true, margin: "-80px" } as const;
 
@@ -140,8 +144,6 @@ const timelineCardVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
-
-
 type GoldTagProps = {
   children: React.ReactNode;
   className?: string;
@@ -171,23 +173,26 @@ function SectionHeading({ eyebrow, title, description }: SectionHeadingProps) {
       </p>
       <h2 className="font-serif text-4xl md:text-5xl">{title}</h2>
       {description && (
-        <p className="mt-4 max-w-2xl leading-7 text-[#786f63]">{description}</p>
+        <p className="mt-4 max-w-2xl leading-7 text-[#786f63]">
+          {description}
+        </p>
       )}
     </div>
   );
 }
 
-
-function HeroSection() {
+function HeroSection({ image }: { image: string }) {
   return (
     <section className="relative flex min-h-[660px] items-center">
-      <Image
-        src="/images/hero/eventhero.jpg"
-        alt="A large gathering of pilgrims at a Kumbh Mela"
-        fill
-        priority
-        className="object-cover"
-      />
+      {image && (
+        <Image
+          src={image}
+          alt="A large gathering of pilgrims at a Kumbh Mela"
+          fill
+          priority
+          className="object-cover"
+        />
+      )}
 
       <div className="absolute inset-0 bg-gradient-to-r from-[#29180f]/90 via-[#392317]/65 to-[#392317]/10" />
 
@@ -230,7 +235,7 @@ function HeroSection() {
   );
 }
 
-function GatheringSection() {
+function GatheringSection({ image }: { image: string }) {
   return (
     <section className="px-6 py-20 md:px-12 lg:px-20">
       <div className="mx-auto max-w-7xl">
@@ -243,7 +248,6 @@ function GatheringSection() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1.5fr_0.8fr]">
-          {/* Large image card */}
           <motion.div
             variants={fadeUpVariants}
             initial="hidden"
@@ -251,12 +255,14 @@ function GatheringSection() {
             viewport={{ once: true }}
             className="group relative min-h-[480px] overflow-hidden rounded-2xl"
           >
-            <Image
-              src="/images/places/dip.jpg"
-              alt="A sacred river pilgrimage gathering"
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-            />
+            {image && (
+              <Image
+                src={image}
+                alt="A sacred river pilgrimage gathering"
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+            )}
 
             <div className="absolute inset-0 bg-gradient-to-t from-[#21150e]/95 via-[#21150e]/35 to-transparent" />
 
@@ -292,7 +298,6 @@ function GatheringSection() {
             </div>
           </motion.div>
 
-          {/* First Amrut Snan card */}
           <motion.div
             variants={slideInRightVariants}
             initial="hidden"
@@ -359,7 +364,6 @@ function DateItem({ item, index }: DateItemProps) {
       viewport={viewportOnce}
       className="relative md:grid md:grid-cols-2 md:gap-20"
     >
-      {/* Icon sitting on the line */}
       <motion.div
         variants={timelineIconVariants}
         className="absolute left-6 top-6 z-10 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-[#a94f2d] text-white ring-4 ring-[#f1eadd] md:left-1/2"
@@ -367,7 +371,6 @@ function DateItem({ item, index }: DateItemProps) {
         <Icon size={20} />
       </motion.div>
 
-      {/* Card (alternates left / right on desktop) */}
       <motion.div
         variants={timelineCardVariants}
         className={`ml-16 md:ml-0 ${
@@ -381,8 +384,7 @@ function DateItem({ item, index }: DateItemProps) {
               className={`pointer-events-none absolute -top-2 font-serif text-7xl font-bold text-[#a94f2d]/10 ${
                 isLeft ? "right-4 md:left-4 md:right-auto" : "right-4"
               }`}
-            >
-            </span>
+            />
 
             <Badge className="rounded-full border-0 bg-[#f6e8d8] px-3 py-1 text-xs font-bold text-[#a94f2d] hover:bg-[#f6e8d8]">
               {item.date} · {item.year}
@@ -391,6 +393,7 @@ function DateItem({ item, index }: DateItemProps) {
             <h3 className="mt-3 font-serif text-xl text-[#70452f] md:text-2xl">
               {item.title}
             </h3>
+
             <p className="mt-2 text-sm leading-6 text-[#786f63]">
               {item.description}
             </p>
@@ -414,6 +417,7 @@ function ImportantDatesSection() {
     target: listRef,
     offset: ["start 80%", "end 60%"],
   });
+
   const lineProgress = useSpring(scrollYProgress, {
     stiffness: 120,
     damping: 30,
@@ -432,10 +436,13 @@ function ImportantDatesSection() {
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#a94f2d]">
             Mark Your Calendar
           </p>
+
           <h2 className="font-serif text-4xl text-[#70452f] md:text-5xl">
             Important Dates
           </h2>
+
           <div className="mx-auto mt-5 h-px w-24 bg-[#c28b36]" />
+
           <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[#786f63]">
             Key ceremonies and bathing occasions scheduled throughout the
             Simhastha period.
@@ -443,10 +450,8 @@ function ImportantDatesSection() {
         </motion.div>
 
         <div ref={listRef} className="relative">
-          {/* Base line */}
           <div className="absolute bottom-0 left-6 top-0 w-px -translate-x-1/2 bg-[#d9c9ad] md:left-1/2" />
 
-          {/* Line that fills while scrolling */}
           <motion.div
             style={{ scaleY: lineProgress }}
             className="absolute bottom-0 left-6 top-0 w-[2px] origin-top -translate-x-1/2 bg-gradient-to-b from-[#c28b36] to-[#a94f2d] md:left-1/2"
@@ -463,14 +468,13 @@ function ImportantDatesSection() {
   );
 }
 
-
-
 type LocationCardProps = {
   place: Highlight;
   index: number;
+  image: string;
 };
 
-function LocationCard({ place, index }: LocationCardProps) {
+function LocationCard({ place, index, image }: LocationCardProps) {
   return (
     <motion.div
       variants={staggeredCardVariants}
@@ -481,12 +485,15 @@ function LocationCard({ place, index }: LocationCardProps) {
     >
       <Card className="gap-0 overflow-hidden rounded-xl border-0 bg-[#f1eadd] py-0 shadow-none">
         <div className="relative h-[280px]">
-          <Image
-            src={place.image}
-            alt={place.title}
-            fill
-            className="object-cover"
-          />
+          {image && (
+            <Image
+              src={image}
+              alt={place.title}
+              fill
+              className="object-cover"
+            />
+          )}
+
           <div className="absolute left-5 top-5">
             <GoldTag className="tracking-wider">{place.location}</GoldTag>
           </div>
@@ -496,7 +503,9 @@ function LocationCard({ place, index }: LocationCardProps) {
           <p className="text-xs font-bold uppercase tracking-widest text-[#a94f2d]">
             {place.subtitle}
           </p>
+
           <h3 className="mt-2 font-serif text-3xl">{place.title}</h3>
+
           <p className="mt-4 text-sm leading-7 text-[#786f63]">
             {place.description}
           </p>
@@ -506,7 +515,7 @@ function LocationCard({ place, index }: LocationCardProps) {
   );
 }
 
-function LocationsSection() {
+function LocationsSection({ getImage }: { getImage: (path: string) => string }) {
   return (
     <section className="px-6 py-20 md:px-12 lg:px-20">
       <div className="mx-auto max-w-7xl">
@@ -520,7 +529,12 @@ function LocationsSection() {
 
         <div className="grid gap-7 md:grid-cols-2">
           {highlights.map((place, index) => (
-            <LocationCard key={place.title} place={place} index={index} />
+            <LocationCard
+              key={place.title}
+              place={place}
+              index={index}
+              image={getImage(place.sourcePath)}
+            />
           ))}
         </div>
       </div>
@@ -528,14 +542,35 @@ function LocationsSection() {
   );
 }
 
-
 export default function EventsPage() {
+  const [images, setImages] = useState<ImageItem[]>([]);
+
+  useEffect(() => {
+    const fetchImages = async () => {
+      try {
+        const response = await fetch("/api/admin/images");
+        const result = await response.json();
+
+        if (response.ok) {
+          setImages(result.data || []);
+        }
+      } catch (error) {
+        console.error("Failed to fetch images:", error);
+      }
+    };
+
+    fetchImages();
+  }, []);
+
+  const getImage = (sourcePath: string) =>
+    images.find((image) => image.sourcePath === sourcePath)?.imageUrl || "";
+
   return (
     <main className="overflow-hidden bg-[#faf7f0] text-[#29251f]">
-      <HeroSection />
-      <GatheringSection />
+      <HeroSection image={getImage("hero/eventhero.jpg")} />
+      <GatheringSection image={getImage("places/dip.jpg")} />
       <ImportantDatesSection />
-      <LocationsSection />
+      <LocationsSection getImage={getImage} />
     </main>
   );
 }

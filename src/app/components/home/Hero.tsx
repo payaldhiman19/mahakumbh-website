@@ -1,11 +1,17 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, type Variants  } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+
+type ImageItem = {
+  sourcePath: string;
+  imageUrl: string;
+};
 
 // Background animation
-const backgroundVariants: Variants   = {
+const backgroundVariants: Variants = {
   hidden: { scale: 1.08 },
   visible: {
     scale: 1,
@@ -44,8 +50,34 @@ const itemVariants: Variants = {
 };
 
 export default function Hero() {
+  const [heroImage, setHeroImage] = useState("");
+
+  useEffect(() => {
+    const fetchHeroImage = async () => {
+      try {
+        const response = await fetch("/api/admin/images?section=hero");
+        const result = await response.json();
+
+        if (response.ok) {
+          const image = (result.data || []).find(
+            (item: ImageItem) =>
+              item.sourcePath === "hero/heroimage.jpg"
+          );
+
+          if (image) {
+            setHeroImage(image.imageUrl);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch hero image:", error);
+      }
+    };
+
+    fetchHeroImage();
+  }, []);
+
   return (
-<section className="relative flex min-h-[750px] items-center overflow-hidden">
+    <section className="relative flex min-h-[750px] items-center overflow-hidden">
       {/* Background Image */}
       <motion.div
         variants={backgroundVariants}
@@ -53,7 +85,7 @@ export default function Hero() {
         animate="visible"
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: "url('/images/hero/heroimage.jpg')",
+          backgroundImage: heroImage ? `url("${heroImage}")` : "none",
         }}
       />
 
@@ -68,7 +100,6 @@ export default function Hero() {
         className="relative z-10 mx-auto w-full max-w-7xl px-6 py-28"
       >
         <div className="max-w-3xl">
-
           {/* Subtitle */}
           <motion.p
             variants={itemVariants}
@@ -108,7 +139,6 @@ export default function Hero() {
               Start Booking
             </Link>
           </motion.div>
-
         </div>
       </motion.div>
     </section>

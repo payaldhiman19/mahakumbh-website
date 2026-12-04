@@ -3,14 +3,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 type Experience = {
   title: string;
   description: string;
-  image: string;
+  sourcePath: string;
   category: string;
   href: string;
+};
+
+type ImageItem = {
+  sourcePath: string;
+  imageUrl: string;
 };
 
 const experiences: Experience[] = [
@@ -18,7 +24,7 @@ const experiences: Experience[] = [
     title: "Amrit Snan",
     description:
       "A sacred ritual bath at the holy confluence, symbolising spiritual purification.",
-    image: "/images/events/amritsanan.jpg",
+    sourcePath: "events/amritsanan.jpg",
     category: "Sacred Ritual",
     href: "/events",
   },
@@ -26,7 +32,7 @@ const experiences: Experience[] = [
     title: "Ganga Aarti",
     description:
       "A devotional ceremony of light, prayers and gratitude beside the sacred river.",
-    image: "/images/events/gangaarti.jpg",
+    sourcePath: "events/gangaarti.jpg",
     category: "Spiritual Tradition",
     href: "/events",
   },
@@ -34,13 +40,12 @@ const experiences: Experience[] = [
     title: "Kalpvas",
     description:
       "A period of spiritual discipline, meditation and devotion on the riverbanks.",
-    image: "/images/events/kalpvas.jpg",
+    sourcePath: "events/kalpvas.jpg",
     category: "Ancient Tradition",
     href: "/events",
   },
 ];
 
-// Parent animation
 const containerVariants = {
   hidden: {},
   visible: {
@@ -51,7 +56,6 @@ const containerVariants = {
   },
 };
 
-// Individual element animation
 const itemVariants = {
   hidden: {
     opacity: 0,
@@ -67,7 +71,6 @@ const itemVariants = {
   },
 };
 
-// Card animation
 const imageVariants = {
   hidden: {
     opacity: 0,
@@ -84,13 +87,35 @@ const imageVariants = {
 };
 
 export default function EventsSection() {
+  const [images, setImages] = useState<ImageItem[]>([]);
+
+  useEffect(() => {
+    const fetchImages = async () => {
+      try {
+        const response = await fetch("/api/admin/images");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch images");
+        }
+
+        const result = await response.json();
+        setImages(result.data ?? []);
+      } catch (error) {
+        console.error("Error fetching EventsSection images:", error);
+      }
+    };
+
+    fetchImages();
+  }, []);
+
+  const getImage = (sourcePath: string) =>
+    images.find((image) => image.sourcePath === sourcePath)?.imageUrl;
+
   return (
     <section className="bg-[#f1eadd] px-6 py-16 md:py-20">
       <div className="mx-auto max-w-7xl">
-
         {/* Section Heading */}
         <div className="mb-12 flex flex-col justify-between gap-6 md:mb-14 md:flex-row md:items-end">
-
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -119,9 +144,7 @@ export default function EventsSection() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-          >
-
-          </motion.div>
+          />
         </div>
 
         {/* Experience Cards */}
@@ -132,48 +155,50 @@ export default function EventsSection() {
           viewport={{ once: true, amount: 0.1 }}
           className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3"
         >
-          {experiences.map((item) => (
-            <motion.article
-              key={item.title}
-              variants={imageVariants}
-              className="group"
-            >
-              <Link href={item.href} className="block">
+          {experiences.map((item) => {
+            const imageUrl = getImage(item.sourcePath);
 
-                {/* Image */}
-                <div className="relative h-[300px] overflow-hidden md:h-[330px]">
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-
-                {/* Details */}
-                <div className="pt-5">
-
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#a94f2d]">
-                    {item.category}
-                  </p>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-serif text-2xl text-[#29251f]">
-                      {item.title}
-                    </h3>
+            return (
+              <motion.article
+                key={item.title}
+                variants={imageVariants}
+                className="group"
+              >
+                <Link href={item.href} className="block">
+                  {/* Image */}
+                  <div className="relative h-[300px] overflow-hidden md:h-[330px]">
+                    {imageUrl && (
+                      <Image
+                        src={imageUrl}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    )}
                   </div>
 
-                  <p className="mt-3 text-sm leading-7 text-[#786f63]">
-                    {item.description}
-                  </p>
+                  {/* Details */}
+                  <div className="pt-5">
+                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#a94f2d]">
+                      {item.category}
+                    </p>
 
-                </div>
-              </Link>
-            </motion.article>
-          ))}
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-serif text-2xl text-[#29251f]">
+                        {item.title}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-sm leading-7 text-[#786f63]">
+                      {item.description}
+                    </p>
+                  </div>
+                </Link>
+              </motion.article>
+            );
+          })}
         </motion.div>
-
       </div>
     </section>
   );
