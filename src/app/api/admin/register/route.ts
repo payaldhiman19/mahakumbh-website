@@ -5,7 +5,6 @@ import {Admin} from "@/models/admin";
 
 export async function POST(req:Request){
     await connectDB();
-    //once admin exists ,this route is closed
     if(await Admin.countDocuments({})>0){
         return NextResponse.json({error:"Admin already exists"}, {status:403});
     }

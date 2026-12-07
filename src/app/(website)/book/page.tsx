@@ -18,7 +18,18 @@ const NOTES: Record<Package, string> = {
 const RELATIONS = ["Myself", "Father", "Mother", "Sister", "Brother", "Friend", "Other"];
 const PURPOSES = ["Birthday", "Anniversary", "New job", "Good health", "Peace and happiness", "Other"];
 
-const selectClass = "h-9 w-full rounded-md border border-[#e8d9c8] bg-white px-3 text-sm";
+// Mobile: taller fields + 16px text (stops iOS zoom-on-focus). Desktop (sm+): original compact size.
+const fieldClass = "h-12 text-base sm:h-9 sm:text-sm";
+const selectClass =
+  "h-12 w-full rounded-md border border-[#e8d9c8] bg-white px-3 text-base sm:h-9 sm:text-sm";
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-[#a94f2d] sm:hidden">
+      {children}
+    </p>
+  );
+}
 
 export default function BookingPage() {
   const [pkg, setPkg] = useState<Package>("basic");
@@ -53,9 +64,10 @@ export default function BookingPage() {
     try {
       const res = await fetch("/api/booking", { method: "POST", body: new FormData(e.currentTarget) });
       const data = await res.json().catch(() => null);
-      if (!res.ok){ setError(data?.message ?? "Something went wrong. Please try again.");
-      return;
-    }
+      if (!res.ok) {
+        setError(data?.message ?? "Something went wrong. Please try again.");
+        return;
+      }
       setDone(true);
     } catch {
       setError("Something went wrong. Please check your details and try again.");
@@ -77,32 +89,48 @@ export default function BookingPage() {
         </motion.span>
         <h1 className="font-serif text-3xl text-[#3d2c20]">Booking received</h1>
         <p className="text-[#786f63]">We will contact you on WhatsApp to confirm.</p>
-        <Button  className="rounded-full bg-[#a94f2d] hover:bg-[#873d23]">
+        <Button className="h-12 rounded-full bg-[#a94f2d] px-8 hover:bg-[#873d23] sm:h-9">
           <Link href="/">Back to home</Link>
         </Button>
       </main>
     );
 
+  const submitLabel = loading ? (
+    <>
+      <Loader2 className="animate-spin" size={16} /> Submitting...
+    </>
+  ) : (
+    "Submit booking"
+  );
+
   return (
-    <main className="bg-[#faf7f0] px-6 py-16 text-[#29251f]">
+    // pb-32 leaves room for the sticky bottom bar on mobile
+    <main className="min-h-screen bg-[#faf7f0] pb-32 text-[#29251f] sm:px-6 sm:py-16 sm:pb-16">
       <div className="mx-auto max-w-xl">
-        <h1 className="text-center font-serif text-4xl text-[#3d2c20]">Start booking</h1>
+        <h1 className="px-5 pb-4 pt-8 text-left font-serif text-3xl text-[#3d2c20] sm:p-0 sm:text-center sm:text-4xl">
+          Start booking
+          <span className="mt-1 block font-sans text-sm font-normal text-[#786f63] sm:hidden">
+            Fill in the details below. It takes about a minute.
+          </span>
+        </h1>
 
         <motion.form
           onSubmit={onSubmit}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mt-8 space-y-5 rounded-2xl bg-white p-6 shadow-lg ring-1 ring-[#f7dfc6] sm:p-8"
+          // Mobile: full-width white sheet. Desktop: floating card.
+          className="space-y-5 rounded-t-3xl bg-white px-5 py-6 shadow-[0_-4px_20px_rgba(0,0,0,0.04)] sm:mt-8 sm:rounded-2xl sm:p-8 sm:shadow-lg sm:ring-1 sm:ring-[#f7dfc6]"
         >
-          {/* Package */}
-          <div className="grid grid-cols-2 gap-3">
+          {/* Package: stacked rows on mobile, 2 columns on desktop */}
+          <SectionTitle>Choose package</SectionTitle>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(["basic", "premium"] as const).map((p) => (
               <motion.label
                 key={p}
                 whileHover={{ y: -4 }}
                 whileTap={{ scale: 0.97 }}
-                className={`relative cursor-pointer rounded-xl border p-4 transition-colors ${
+                className={`relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 transition-colors sm:block ${
                   pkg === p ? "border-[#a94f2d] bg-[#fff0df]" : "border-[#e8d9c8] hover:bg-[#faf7f0]"
                 }`}
               >
@@ -118,33 +146,56 @@ export default function BookingPage() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-[#a94f2d] text-white"
+                    className="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-[#a94f2d] text-white sm:right-3 sm:top-3"
                   >
                     <Check size={12} />
                   </motion.span>
                 )}
-                <p className="font-semibold capitalize">{p}</p>
-                <p className="text-2xl font-bold text-[#a94f2d]">₹{PRICES[p]}</p>
-                <p className="mt-1 text-xs text-[#786f63]">{NOTES[p]}</p>
+                <div className="min-w-0 pr-6 sm:pr-0">
+                  <p className="font-semibold capitalize">{p}</p>
+                  <p className="mt-0.5 text-xs text-[#786f63] sm:mt-1">{NOTES[p]}</p>
+                </div>
+                <p className="shrink-0 pr-6 text-2xl font-bold text-[#a94f2d] sm:order-first sm:pr-0">
+                  ₹{PRICES[p]}
+                </p>
               </motion.label>
             ))}
           </div>
 
           {/* Your details */}
-          <Input name="name" placeholder="Your full name" required minLength={2} />
+          <SectionTitle>Your details</SectionTitle>
+          <Input
+            name="name"
+            placeholder="Your full name"
+            required
+            minLength={2}
+            autoComplete="name"
+            className={fieldClass}
+          />
           <div className="grid gap-5 sm:grid-cols-2">
             <Input
               name="phone"
               type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
               placeholder="WhatsApp number"
               pattern="[6-9][0-9]{9}"
               maxLength={10}
               required
+              className={fieldClass}
             />
-            <Input name="email" type="email" placeholder="Email" required />
+            <Input
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Email"
+              required
+              className={fieldClass}
+            />
           </div>
 
           {/* Snan details */}
+          <SectionTitle>Who is it for?</SectionTitle>
           <div className="grid gap-5 sm:grid-cols-2">
             <select
               name="forWhom"
@@ -153,33 +204,53 @@ export default function BookingPage() {
               onChange={(e) => setForWhom(e.target.value)}
               className={selectClass}
             >
-              <option value="" disabled>Who is this for?</option>
+              <option value="" disabled>
+                Who is this for?
+              </option>
               {RELATIONS.map((r) => (
                 <option key={r}>{r}</option>
               ))}
             </select>
-            <Input name="personName" placeholder="Name of person (or people) in the photo" required />
+            <Input
+              name="personName"
+              placeholder="Name of person (or people) in the photo"
+              required
+              className={fieldClass}
+            />
           </div>
 
           {forWhom === "Other" && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Input name="relationOther" placeholder="Relation (e.g. colleague, teacher)" required />
+              <Input
+                name="relationOther"
+                placeholder="Relation (e.g. colleague, teacher)"
+                required
+                className={fieldClass}
+              />
             </motion.div>
           )}
 
-          <Input name="city" placeholder="City of the person (optional)" />
+          <Input name="city" placeholder="City of the person (optional)" className={fieldClass} />
 
           <select name="purpose" required defaultValue="" className={selectClass}>
-            <option value="" disabled>Purpose</option>
+            <option value="" disabled>
+              Purpose
+            </option>
             {PURPOSES.map((p) => (
               <option key={p}>{p}</option>
             ))}
           </select>
 
-          <Textarea name="message" placeholder="Message or prayer (optional)" maxLength={120} />
+          <Textarea
+            name="message"
+            placeholder="Message or prayer (optional)"
+            maxLength={120}
+            className="min-h-24 text-base sm:min-h-16 sm:text-sm"
+          />
 
           {/* Photo */}
-          <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-[#e8d9c8] p-6 text-center text-sm text-[#786f63] transition hover:border-[#a94f2d] hover:bg-[#faf7f0]">
+          <SectionTitle>Photo</SectionTitle>
+          <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-[#e8d9c8] p-5 text-center text-sm text-[#786f63] transition hover:border-[#a94f2d] hover:bg-[#faf7f0] sm:p-6">
             {preview ? (
               <>
                 <motion.img
@@ -187,7 +258,7 @@ export default function BookingPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   src={preview}
                   alt="Photo preview"
-                  className="max-h-56 rounded-lg object-contain"
+                  className="max-h-48 rounded-lg object-contain sm:max-h-56"
                 />
                 <span>Tap to change photo</span>
               </>
@@ -215,9 +286,13 @@ export default function BookingPage() {
               className="space-y-3"
             >
               <p className="text-sm text-[#786f63]">Instagram post details</p>
-              <Input name="instaHandle" placeholder="Instagram username to tag (optional)" />
-              <div className="grid grid-cols-2 gap-3">
-                <Input name="instaDate" type="date" required />
+              <Input
+                name="instaHandle"
+                placeholder="Instagram username to tag (optional)"
+                className={fieldClass}
+              />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Input name="instaDate" type="date" required className={fieldClass} />
                 <select name="instaTime" className={selectClass}>
                   <option>Any time</option>
                   <option>Morning</option>
@@ -227,39 +302,65 @@ export default function BookingPage() {
             </motion.div>
           )}
 
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="terms" required className="accent-[#a94f2d]" />
+          <label className="flex items-start gap-3 py-1 text-sm sm:items-center sm:gap-2 sm:py-0">
+            <input
+              type="checkbox"
+              name="terms"
+              required
+              className="mt-0.5 size-5 accent-[#a94f2d] sm:mt-0 sm:size-4"
+            />
             I agree to the terms and conditions
           </label>
 
-          {/* Total */}
-          <div className="flex items-center justify-between border-t border-[#f2e6d6] pt-5">
-            <span className="text-[#786f63]">Total</span>
-            <motion.span
-              key={pkg}
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="text-3xl font-bold text-[#a94f2d]"
+          {error && (
+            <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600 sm:bg-transparent sm:p-0">
+              {error}
+            </p>
+          )}
+
+          {/* Desktop: total + button inside the card */}
+          <div className="hidden space-y-5 sm:block">
+            <div className="flex items-center justify-between border-t border-[#f2e6d6] pt-5">
+              <span className="text-[#786f63]">Total</span>
+              <motion.span
+                key={pkg}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="text-3xl font-bold text-[#a94f2d]"
+              >
+                ₹{PRICES[pkg]}
+              </motion.span>
+            </div>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="h-11 w-full rounded-full bg-[#a94f2d] transition active:scale-95 hover:bg-[#873d23]"
             >
-              ₹{PRICES[pkg]}
-            </motion.span>
+              {submitLabel}
+            </Button>
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
-
-          <Button
-            type="submit"
-            disabled={loading}
-            className="h-11 w-full rounded-full bg-[#a94f2d] transition active:scale-95 hover:bg-[#873d23]"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="animate-spin" size={16} /> Submitting...
-              </>
-            ) : (
-              "Submit booking"
-            )}
-          </Button>
+          {/* Mobile: sticky bottom bar with total + submit, always reachable */}
+          <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-[#f2e6d6] bg-white/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
+            <div className="leading-tight">
+              <p className="text-xs text-[#786f63]">Total</p>
+              <motion.p
+                key={pkg}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="text-2xl font-bold text-[#a94f2d]"
+              >
+                ₹{PRICES[pkg]}
+              </motion.p>
+            </div>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="h-12 flex-1 rounded-full bg-[#a94f2d] text-base transition active:scale-95 hover:bg-[#873d23]"
+            >
+              {submitLabel}
+            </Button>
+          </div>
         </motion.form>
       </div>
     </main>

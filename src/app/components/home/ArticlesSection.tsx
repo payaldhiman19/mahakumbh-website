@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 
 type Article = {
   category: string;
@@ -44,7 +44,6 @@ export default function ArticlesSection() {
         <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#a94f2d]">
-              <Sparkles size={14} />
               The Mahakumbh Journal
             </div>
 

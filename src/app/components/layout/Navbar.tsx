@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { motion, type Variants } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 import {
   Sheet,
   SheetClose,
@@ -75,7 +74,7 @@ const navLinks: NavLink[] = [
 
 export default function Navbar() {
   const [logo, setLogo] = useState("");
-
+  const router = useRouter();
   useEffect(() => {
     const fetchLogo = async () => {
       try {
@@ -150,58 +149,62 @@ const logoImage = (result.data || []).find(
         </motion.div>
 
         <Link
-  href="/book"
-  className="inline-flex items-center justify-center rounded-full border border-[#c9a989] bg-[#ead8c2] px-7 py-3 text-sm font-semibold text-[#493326] shadow-sm transition-all duration-300 hover:border-[#a94f2d] hover:bg-[#a94f2d] hover:text-white"
->
-  Start Booking
-</Link>
+         href="/book"
+        className="hidden items-center justify-center rounded-full border border-[#c9a989] bg-[#ead8c2] px-7 py-3 text-sm font-semibold text-[#493326] shadow-sm transition-all duration-300 hover:border-[#a94f2d] hover:bg-[#a94f2d] hover:text-white lg:inline-flex">
+        Start Booking
+        </Link>
         {/* Mobile menu */}
-        <Sheet>
-          <SheetTrigger
-  render={
-    <button
-      type="button"
-      aria-label="Open menu"
-      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a989] bg-[#ead8c2] text-[#493326] shadow-sm transition-all duration-300 hover:border-[#a94f2d] hover:bg-[#a94f2d] hover:text-white active:scale-95 lg:hidden"
-    >
-      <Menu size={22} />
-    </button>
-  }
-/>
+        {/* Mobile menu */}
+<Sheet>
+  <SheetTrigger
+    render={
+      <button
+        type="button"
+        aria-label="Open menu"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a989] bg-[#ead8c2] text-[#493326] shadow-sm transition-all duration-300 hover:border-[#a94f2d] hover:bg-[#a94f2d] hover:text-white active:scale-95 lg:hidden"
+      >
+        <Menu size={22} />
+      </button>
+    }
+  />
 
-          <SheetContent side="right" className="bg-[#faf7f0] px-6">
-            <SheetHeader>
-              <SheetTitle className="text-[#51483e]">
-                Menu
-              </SheetTitle>
-            </SheetHeader>
+  <SheetContent side="right" className="bg-[#faf7f0] px-6">
+    <SheetHeader>
+      <SheetTitle className="text-[#51483e]">
+        Menu
+      </SheetTitle>
+    </SheetHeader>
 
-            <div className="mt-4 flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <SheetClose key={link.name}>
-                  <Link
-                    href={link.href}
-                    className="rounded-lg px-3 py-3 text-base font-medium text-[#51483e]
-                      transition-colors hover:bg-[#f3e9d8] hover:text-[#b5532f]"
-                  >
-                    {link.name}
-                  </Link>
-                </SheetClose>
-              ))}
+    <div className="mt-4 flex flex-col gap-1">
+      {navLinks.map((link) => (
+        <SheetClose
+          key={link.name}
+          render={
+            <button
+              type="button"
+              onClick={() => router.push(link.href)}
+              className="w-full rounded-lg px-3 py-3 text-left text-base font-medium text-[#51483e] transition-colors hover:bg-[#f3e9d8] hover:text-[#b5532f]"
+            >
+              {link.name}
+            </button>
+          }
+        />
+      ))}
 
-              <SheetClose
-                render={
-                  <Button
-                    render={<Link href="/book" />}
-                    className="mt-3 rounded-full bg-[#b5532f] text-[#faf7f0] hover:bg-[#9a4527]"
-                  >
-                    Start booking
-                  </Button>
-                }
-              />
-            </div>
-          </SheetContent>
-        </Sheet>
+      <SheetClose
+        render={
+          <button
+            type="button"
+            onClick={() => router.push("/book")}
+            className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-[#a94f2d] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#873b25]"
+          >
+            Start Booking
+          </button>
+        }
+      />
+    </div>
+  </SheetContent>
+</Sheet>
       </nav>
     </motion.header>
   );

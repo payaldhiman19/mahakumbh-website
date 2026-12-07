@@ -31,7 +31,6 @@ const statusStyles: Record<string, string> = {
   cancelled: "bg-red-100 text-red-700",
 };
 
-// Extra look-and-feel only (colors for the small status dots and cards)
 const statusDots: Record<string, string> = {
   pending: "bg-yellow-500",
   confirmed: "bg-blue-500",
@@ -68,7 +67,6 @@ async function DashboardContent() {
 
   await connectDB();
 
-  // Fetch dashboard statistics and recent records
   const [
     totalBookings,
     totalImages,
@@ -222,7 +220,6 @@ async function DashboardContent() {
         </div>
       </section>
 
-      {/* Recent Bookings */}
       <section className="overflow-hidden rounded-2xl border border-[#e5dac9] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#e5dac9] bg-gradient-to-r from-[#faf7f0] to-white p-5">
           <div className="flex items-center gap-3">
@@ -313,7 +310,6 @@ async function DashboardContent() {
         )}
       </section>
 
-      {/* Recent Messages */}
       <section className="overflow-hidden rounded-2xl border border-[#e5dac9] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#e5dac9] bg-gradient-to-r from-[#faf7f0] to-white p-5">
           <div className="flex items-center gap-3">

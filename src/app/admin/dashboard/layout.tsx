@@ -1,4 +1,3 @@
-// src/app/admin/(dashboard)/layout.tsx
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/auth";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 type Place = {
@@ -158,7 +157,6 @@ export default function AboutPage() {
               variants={fadeUp}
               className="mt-10 flex items-center gap-3 text-sm font-medium text-[#f4d5a8]"
             >
-              <Sparkles size={17} />
               A journey through faith and tradition
             </motion.div>
           </div>
@@ -245,7 +243,6 @@ export default function AboutPage() {
           className="relative mx-auto max-w-4xl text-center"
         >
           <motion.div variants={fadeUp}>
-            <Sparkles className="mx-auto mb-6 text-[#a45b38]" size={28} />
           </motion.div>
 
           <motion.p
