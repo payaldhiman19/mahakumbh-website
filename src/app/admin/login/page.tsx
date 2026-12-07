@@ -21,7 +21,7 @@ export default function LoginPage(){
             body:JSON.stringify(data),
         });
         if(res.ok){
-            router.push("/admin");
+            router.push("/admin/dashboard");
             router.refresh();
         }else{
             setError((await res.json()).error ?? "Login failed");

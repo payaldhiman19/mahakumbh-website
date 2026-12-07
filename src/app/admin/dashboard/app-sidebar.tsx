@@ -1,4 +1,4 @@
-// src/app/admin/(dashboard)/app-sidebar.tsx
+// src/app/admin/dashboard/app-sidebar.tsx
 "use client";
 
 import Link from "next/link";
@@ -29,30 +29,37 @@ export default function AppSidebar() {
   const { setOpenMobile } = useSidebar();
 
   const isActive = (href: string) =>
-    href === "/admin" ? pathname === href : pathname.startsWith(href);
+    href === "/admin/dashboard" ? pathname === href : pathname.startsWith(href);
 
   return (
-    <Sidebar>
-      <SidebarHeader className="border-b border-sidebar-border px-6 py-6">
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b border-sidebar-border px-6 py-6 group-data-[collapsible=icon]:hidden">
         <h1 className="text-xl font-bold tracking-wide">MahaKumbh</h1>
-        <p className="text-xs tracking-widest text-[#e9bb75]">ADMIN PANEL</p>
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {items.map(({ title, href, icon: Icon }) => (
-              <SidebarMenuItem key={href}>
-                <SidebarMenuButton  isActive={isActive(href)} className="h-15">
-                  <Link href={href} onClick={() => setOpenMobile(false)}>
-                    <Icon />
-                    {title}
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+       <SidebarGroup>
+  <SidebarMenu className="gap-3">
+    {items.map(({ title, href, icon: Icon }) => (
+      <SidebarMenuItem key={href}>
+      <SidebarMenuButton
+  isActive={isActive(href)}
+  tooltip={title}
+  className="h-11 group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:!p-0"
+>
+  <Link
+    href={href}
+    onClick={() => setOpenMobile(false)}
+    className="flex w-full items-center gap-3 px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+  >
+    <Icon className="size-5 shrink-0" />
+    <span className="group-data-[collapsible=icon]:hidden">{title}</span>
+  </Link>
+</SidebarMenuButton>
+      </SidebarMenuItem>
+    ))}
+  </SidebarMenu>
+</SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border p-4">

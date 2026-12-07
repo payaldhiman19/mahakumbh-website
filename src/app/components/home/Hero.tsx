@@ -6,7 +6,8 @@ import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 
 type ImageItem = {
-  sourcePath: string;
+  page: string;
+  slot: string;
   imageUrl: string;
 };
 
@@ -55,18 +56,14 @@ export default function Hero() {
   useEffect(() => {
     const fetchHeroImage = async () => {
       try {
-        const response = await fetch("/api/admin/images?section=hero");
-        const result = await response.json();
+       const response = await fetch("/api/admin/images?page=home");
+const result = await response.json();
 
-        if (response.ok) {
-          const image = (result.data || []).find(
-            (item: ImageItem) =>
-              item.sourcePath === "hero/heroimage.jpg"
-          );
-
-          if (image) {
-            setHeroImage(image.imageUrl);
-          }
+if (response.ok) {
+  const image = (result.data || []).find(
+    (item: ImageItem) => item.slot === "hero"
+  );
+  if (image) setHeroImage(image.imageUrl);
         }
       } catch (error) {
         console.error("Failed to fetch hero image:", error);

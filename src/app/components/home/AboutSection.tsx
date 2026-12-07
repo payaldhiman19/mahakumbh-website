@@ -4,7 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, Variants } from "framer-motion";
-
+import { useEffect, useState } from "react";
 // Parent animation
 const containerVariants: Variants = {
   hidden: {},
@@ -49,6 +49,19 @@ const imageVariants: Variants = {
 };
 
 export default function AboutSection() {
+  const [image, setImage] = useState("");
+
+  useEffect(() => {
+    fetch("/api/admin/images?page=home")
+      .then((r) => r.json())
+      .then((j) =>
+        setImage(
+          (j.data || []).find((i: { slot: string }) => i.slot === "essence")
+            ?.imageUrl || ""
+        )
+      )
+      .catch(() => {});
+  }, []);
   return (
     <section className="bg-[#faf7f0] px-6 py-16 md:py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2 md:gap-12">
@@ -59,13 +72,15 @@ export default function AboutSection() {
           viewport={{ once: true, amount: 0.3 }}
           className="relative h-[380px] overflow-hidden rounded-sm md:h-[480px]"
         >
-          <Image
-            src="/images/places/dip.jpg"
-            alt="The sacred Sangam in Prayagraj"
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
+          {image && (
+  <Image
+    src={image}
+    alt="The sacred Sangam in Prayagraj"
+    fill
+    className="object-cover"
+    sizes="(max-width: 768px) 100vw, 50vw"
+  />
+)}
         </motion.div>
 
         {/* Content */}

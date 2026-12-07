@@ -17,7 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 type ImageItem = {
-  sourcePath: string;
+  page: string;
+  slot: string;
   imageUrl: string;
 };
 
@@ -96,7 +97,7 @@ const highlights: Highlight[] = [
     subtitle: "Godavari River",
     description:
       "Ramtirth at Ramkund is one of the principal bathing locations during Simhastha. It is an important centre for Vaishnava akhada bathing traditions.",
-    sourcePath: "events/ramkund.jpg",
+    sourcePath: "ramkund", // was "events/ramkund.jpg"
   },
   {
     location: "Trimbakeshwar",
@@ -104,7 +105,7 @@ const highlights: Highlight[] = [
     subtitle: "Kushavarta Tirth",
     description:
       "Located near the Trimbakeshwar Jyotirlinga, Kushavarta Tirth is the sacred bathing location associated with Shaiva akhada traditions.",
-    sourcePath: "events/kushavarta.jpg",
+    sourcePath: "kushavarta", // was "events/kushavarta.jpg"
   },
 ];
 
@@ -562,13 +563,13 @@ export default function EventsPage() {
     fetchImages();
   }, []);
 
-  const getImage = (sourcePath: string) =>
-    images.find((image) => image.sourcePath === sourcePath)?.imageUrl || "";
+const getImage = (slot: string) =>
+  images.find((i) => i.page === "events" && i.slot === slot)?.imageUrl || "";
 
   return (
     <main className="overflow-hidden bg-[#faf7f0] text-[#29251f]">
-      <HeroSection image={getImage("hero/eventhero.jpg")} />
-      <GatheringSection image={getImage("places/dip.jpg")} />
+      <HeroSection image={getImage("hero")} />
+      <GatheringSection image={getImage("gathering")} />      
       <ImportantDatesSection />
       <LocationsSection getImage={getImage} />
     </main>

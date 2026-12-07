@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import {
   CalendarCheck,
   Images,
@@ -15,7 +16,6 @@ import connectDB from "@/lib/db";
 import { Booking } from "@/models/booking";
 import ImageModel from "@/models/image";
 import Contact from "@/models/Contact";
-
 function formatDate(date: Date | string) {
   return new Date(date).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -46,9 +46,22 @@ const statusAccents: Record<string, string> = {
   Cancelled: "border-l-red-400 bg-red-50 text-red-600",
 };
 
-export default async function DashboardPage() {
-  const admin = await getAdmin();
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 text-[#786f63]">
+          Loading dashboard...
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
+  );
+}
 
+async function DashboardContent() {
+  const admin = await getAdmin();
   if (!admin) {
     redirect("/admin/login");
   }
@@ -115,9 +128,6 @@ export default async function DashboardPage() {
         <div className="pointer-events-none absolute -bottom-16 right-24 h-40 w-40 rounded-full bg-white/5" />
 
         <div className="relative">
-          <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-widest text-[#f6e8d8]">
-            ADMIN PANEL
-          </p>
 
           <h1 className="mt-4 text-3xl font-bold text-white sm:text-4xl">
             Dashboard Overview

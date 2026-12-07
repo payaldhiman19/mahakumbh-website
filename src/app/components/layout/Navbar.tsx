@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { motion, type Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
   SheetClose,
@@ -16,10 +17,9 @@ import {
 } from "@/components/ui/sheet";
 
 type ImageItem = {
-  title: string;
+  slot: string;
   imageUrl: string;
 };
-
 // Navbar animation
 const navbarVariants: Variants = {
   hidden: { y: -80, opacity: 0 },
@@ -79,27 +79,21 @@ export default function Navbar() {
   useEffect(() => {
     const fetchLogo = async () => {
       try {
-        const response = await fetch(
-          "/api/admin/images?section=gallery"
-        );
+               const response = await fetch("/api/admin/images?page=gallery", {
+  cache: "no-store",
+});
+const result = await response.json();
 
-        const result = await response.json();
+if (!response.ok) {
+  console.error("Logo API error:", result.message);
+  return;
+}
 
-        if (!response.ok) {
-          console.error("Failed to fetch logo:", result.message);
-          return;
-        }
+const logoImage = (result.data || []).find(
+  (image: ImageItem) => image.slot === "logo"
+);
 
-        const logoImage = (result.data || []).find(
-          (image: ImageItem) =>
-            image.title?.trim().toLowerCase() === "mahakumbh logo"
-        );
-
-        if (logoImage) {
-          setLogo(logoImage.imageUrl);
-        } else {
-          console.error("Mahakumbh logo not found in gallery");
-        }
+      if (logoImage) setLogo(logoImage.imageUrl);
       } catch (error) {
         console.error("Failed to fetch logo:", error);
       }
@@ -155,29 +149,25 @@ export default function Navbar() {
           ))}
         </motion.div>
 
-        {/* Desktop CTA */}
-        <Button
-          render={<Link href="/book" />}
-          className="hidden rounded-full border border-[#d9b99a] bg-[#f6e8d8] px-6 text-[#b5532f]
-            hover:border-[#b5532f] hover:bg-[#b5532f] hover:text-[#faf7f0] lg:inline-flex"
-        >
-          Start Booking
-        </Button>
-
+        <Link
+  href="/book"
+  className="inline-flex items-center justify-center rounded-full border border-[#c9a989] bg-[#ead8c2] px-7 py-3 text-sm font-semibold text-[#493326] shadow-sm transition-all duration-300 hover:border-[#a94f2d] hover:bg-[#a94f2d] hover:text-white"
+>
+  Start Booking
+</Link>
         {/* Mobile menu */}
         <Sheet>
           <SheetTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Open menu"
-                className="h-11 w-11 rounded-full border-[#e9dfcf] bg-white/60 text-[#b5532f] lg:hidden"
-              >
-                <Menu size={22} />
-              </Button>
-            }
-          />
+  render={
+    <button
+      type="button"
+      aria-label="Open menu"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a989] bg-[#ead8c2] text-[#493326] shadow-sm transition-all duration-300 hover:border-[#a94f2d] hover:bg-[#a94f2d] hover:text-white active:scale-95 lg:hidden"
+    >
+      <Menu size={22} />
+    </button>
+  }
+/>
 
           <SheetContent side="right" className="bg-[#faf7f0] px-6">
             <SheetHeader>
@@ -202,10 +192,10 @@ export default function Navbar() {
               <SheetClose
                 render={
                   <Button
-                    render={<Link href="/plan-your-visit" />}
+                    render={<Link href="/book" />}
                     className="mt-3 rounded-full bg-[#b5532f] text-[#faf7f0] hover:bg-[#9a4527]"
                   >
-                    Plan Your Visit
+                    Start booking
                   </Button>
                 }
               />

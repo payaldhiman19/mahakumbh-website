@@ -11,8 +11,8 @@ import { Booking } from "@/models/booking";
 const MAX_PHOTO_SIZE = 4 * 1024 * 1024;
 
 const PRICES = {
-  basic: 0,
-  premium: 0,
+  basic: 250,
+  premium: 450,
 };
 
 // Zod validation schema
@@ -213,5 +213,6 @@ export async function GET() {
       { success: false, message: "Failed to fetch bookings" },
       { status: 500 }
     );
-  }
+}
+ 
 }

@@ -1,33 +1,25 @@
 import mongoose, { Schema } from "mongoose";
-const ImageSchema=new Schema({
 
- title: {
+const ImageSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    page: {
       type: String,
-      required: true,
-      trim: true,
+      enum: ["home", "about", "events", "gallery", "unsorted"],
+      default: "unsorted",
     },
-    section: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    imageUrl: {
-      type: String,
-      required: true,
-    },
-    publicId: {
-      type: String,
-      required: true,
-    },
-    altText: {
-      type: String,
-      default: "",
-    },
+    slot: { type: String, default: "", trim: true },
+    section: { type: String, default: "", trim: true }, // legacy
+    imageUrl: { type: String, required: true },
+    publicId: { type: String, required: true },
+    altText: { type: String, default: "" },
     sourcePath: { type: String, unique: true, sparse: true },
   },
   { timestamps: true }
 );
 
-const ImageModel=mongoose.models.Image || 
-mongoose.model("Image",ImageSchema);
-export default ImageModel;
+if (process.env.NODE_ENV !== "production" && mongoose.models.Image) {
+  delete mongoose.models.Image;
+}
+
+export default mongoose.models.Image || mongoose.model("Image", ImageSchema);

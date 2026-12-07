@@ -17,7 +17,7 @@ export default function LogoutButton() {
     <Button
       variant="ghost"
       onClick={logout}
-      className="w-full justify-start gap-3 text-white/75 hover:bg-white/10 hover:text-white"
+      className="w-full justify-start gap-3  "
     >
       <LogOut size={18} /> Logout
     </Button>

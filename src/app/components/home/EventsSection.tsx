@@ -15,7 +15,8 @@ type Experience = {
 };
 
 type ImageItem = {
-  sourcePath: string;
+  page: string;
+  slot: string;
   imageUrl: string;
 };
 
@@ -24,7 +25,7 @@ const experiences: Experience[] = [
     title: "Amrit Snan",
     description:
       "A sacred ritual bath at the holy confluence, symbolising spiritual purification.",
-    sourcePath: "events/amritsanan.jpg",
+    sourcePath: "amrit-snan", // was "events/amritsanan.jpg"
     category: "Sacred Ritual",
     href: "/events",
   },
@@ -32,7 +33,7 @@ const experiences: Experience[] = [
     title: "Ganga Aarti",
     description:
       "A devotional ceremony of light, prayers and gratitude beside the sacred river.",
-    sourcePath: "events/gangaarti.jpg",
+    sourcePath: "ganga-aarti", // was "events/gangaarti.jpg"
     category: "Spiritual Tradition",
     href: "/events",
   },
@@ -40,7 +41,7 @@ const experiences: Experience[] = [
     title: "Kalpvas",
     description:
       "A period of spiritual discipline, meditation and devotion on the riverbanks.",
-    sourcePath: "events/kalpvas.jpg",
+    sourcePath: "kalpvas", // was "events/kalpvas.jpg"
     category: "Ancient Tradition",
     href: "/events",
   },
@@ -92,8 +93,7 @@ export default function EventsSection() {
   useEffect(() => {
     const fetchImages = async () => {
       try {
-        const response = await fetch("/api/admin/images");
-
+const response = await fetch("/api/admin/images?page=home");
         if (!response.ok) {
           throw new Error("Failed to fetch images");
         }
@@ -108,9 +108,8 @@ export default function EventsSection() {
     fetchImages();
   }, []);
 
-  const getImage = (sourcePath: string) =>
-    images.find((image) => image.sourcePath === sourcePath)?.imageUrl;
-
+const getImage = (slot: string) =>
+  images.find((i) => i.page === "home" && i.slot === slot)?.imageUrl;
   return (
     <section className="bg-[#f1eadd] px-6 py-16 md:py-20">
       <div className="mx-auto max-w-7xl">

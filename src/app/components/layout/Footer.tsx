@@ -11,7 +11,7 @@ type FooterLink = {
 };
 
 type ImageItem = {
-  title: string;
+  slot: string;
   imageUrl: string;
 };
 
@@ -27,27 +27,22 @@ export default function Footer() {
   useEffect(() => {
     const fetchLogo = async () => {
       try {
-        const response = await fetch(
-          "/api/admin/images?section=gallery"
-        );
+       const response = await fetch("/api/admin/images?page=gallery", {
+  cache: "no-store",
+});
+const result = await response.json();
 
-        const result = await response.json();
+if (!response.ok) {
+  console.error("Logo API error:", result.message);
+  return;
+}
 
-        if (!response.ok) {
-          console.error("Logo API error:", result.message);
-          return;
-        }
+const logoImage = (result.data || []).find(
+  (image: ImageItem) => image.slot === "logo"
+);
 
-        const logoImage = (result.data || []).find(
-          (image: ImageItem) =>
-            image.title?.trim().toLowerCase() === "mahakumbh logo"
-        );
+      if (logoImage) setLogo(logoImage.imageUrl);
 
-        if (logoImage) {
-          setLogo(logoImage.imageUrl);
-        } else {
-          console.error("Logo not found:", result.data);
-        }
       } catch (error) {
         console.error("Failed to fetch logo:", error);
       }
@@ -83,7 +78,7 @@ export default function Footer() {
 
             <div className="mt-6 flex items-center gap-2 text-sm text-[#786f63]">
               <MapPin size={17} className="text-[#a94f2d]" />
-              Prayagraj, Uttar Pradesh, India
+              Nasik, India
             </div>
           </div>
 
@@ -98,6 +93,10 @@ export default function Footer() {
                 <li key={link.name}>
                   <Link
                     href={link.href}
+                     scroll={true}
+          onClick={() =>
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+          }
                     className="inline-flex items-center gap-2 text-sm text-[#786f63] transition hover:text-[#a94f2d]"
                   >
                     {link.name}

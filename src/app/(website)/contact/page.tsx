@@ -40,7 +40,7 @@ const contactDetails: contact[] = [
   {
     icon: MapPin,
     title: "Our Location",
-    detail: "Prayagraj, Uttar Pradesh, India",
+    detail: "Nasik , India",
   },
   {
     icon: Mail,
@@ -80,7 +80,6 @@ const [response, setResponse] = useState("");
   const handleSubmit =async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try{
-      // Here you can handle the form submission, e.g., send the data to an API or email service
       setLoading(true);
       setResponse("");
     const res=await fetch("/api/contact",{
@@ -174,7 +173,6 @@ const [response, setResponse] = useState("");
             </div>
           </motion.div>
 
-          {/* Contact Form */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}

@@ -1,329 +1,295 @@
-
 "use client";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useEffect, useState } from "react";
-import {
-  Image as ImageIcon,
-  ImagePlus,
-  Upload,
-  Loader2,
-} from "lucide-react";
+const API = "/api/admin/images";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-type MediaImage = {
-  _id: string;
-  title: string;
-  section: string;
-  imageUrl: string;
-  altText: string;
-  createdAt: string;
+const PAGES: Record<string, { label: string; slots: { key: string; label: string }[] }> = {
+ home: {
+  label: "Home",
+  slots: [
+    { key: "hero", label: "Hero background" },
+    { key: "essence", label: "Essence section image" },
+    { key: "amrit-snan", label: "Experience: Amrit Snan" },
+    { key: "ganga-aarti", label: "Experience: Ganga Aarti" },
+    { key: "kalpvas", label: "Experience: Kalpvas" },
+  ],
+},
+  about: {
+    label: "About",
+    slots: [
+      { key: "hero", label: "Hero background" },
+      { key: "intro", label: "Intro image (Ramkund)" },
+      { key: "godavari", label: "Why Nashik image (Godavari)" },
+      { key: "saints", label: "Saints & Akharas image" },
+      { key: "place-ramkund", label: "Explore: Ramkund" },
+      { key: "place-kalaram", label: "Explore: Kalaram Temple" },
+      { key: "place-trimbakeshwar", label: "Explore: Trimbakeshwar" },
+      { key: "place-pandavleni", label: "Explore: Pandavleni Caves" },
+    ],
+  },
+  events: {
+    label: "Events",
+    slots: [
+      { key: "hero", label: "Hero background" },
+      { key: "gathering", label: "Simhastha Mahakumbh big image" },
+      { key: "ramkund", label: "Nashik – Ramkund" },
+      { key: "kushavarta", label: "Trimbakeshwar – Kushavarta" },
+    ],
+  },
+  gallery: {
+    label: "Gallery",
+    slots: [{ key: "logo", label: "Logo" }],
+  },
 };
 
-export default function MediaLibrary() {
-  const [images, setImages] = useState<MediaImage[]>([]);
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
-  const [title, setTitle] = useState("");
-  const [section, setSection] = useState("Gallery");
-  const [altText, setAltText] = useState("");
+type Img = {
+  _id: string;
+  title: string;
+  imageUrl: string;
+  altText?: string;
+  page: string;
+  slot: string;
+  section?: string;
+};
+type Target = { page: string; slot: string; label: string };
 
+export default function MediaPage() {
+  const [tab, setTab] = useState("home");
+  const [images, setImages] = useState<Img[]>([]);
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [open, setOpen] = useState<{ img: Img; target: Target } | null>(null);
 
-  // Fetch images
-  async function fetchImages() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const targetRef = useRef<Target | null>(null);
+
+  const load = useCallback(async () => {
     try {
-      setLoading(true);
-
-      const res = await fetch("/api/admin/images");
-      const result = await res.json();
-
-      if (!res.ok) throw new Error(result.message);
-
-      setImages(result.data);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to fetch images"
-      );
+      const res = await fetch(API, { cache: "no-store" });
+      const j = await res.json();
+      setImages(j.data || []);
     } finally {
       setLoading(false);
     }
-  }
-
-  useEffect(() => {
-    fetchImages();
   }, []);
 
-  // Image preview
   useEffect(() => {
-    if (!file) {
-      setPreview("");
-      return;
-    }
+    load();
+  }, [load]);
 
-    const url = URL.createObjectURL(file);
-    setPreview(url);
+  const find = (page: string, slot: string) =>
+    images.find((i) => i.page === page && i.slot === slot);
+  const unsorted = images.filter((i) => !i.slot || i.page === "unsorted");
 
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  // open the file picker for a slot
+  function pick(t: Target) {
+    targetRef.current = t;
+    setOpen(null);
+    fileRef.current?.click();
+  }
 
-  // Upload image
-  async function handleUpload(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    if (!file) {
-      setError("Please select an image");
-      return;
-    }
-
+  async function onFile(file?: File) {
+    const t = targetRef.current;
+    if (!file || !t) return;
+    setError("");
+    setBusy(`${t.page}-${t.slot}`);
     try {
-      setUploading(true);
-      setError("");
-      setSuccess("");
-
-      const formData = new FormData();
-      formData.append("image", file);
-      formData.append("title", title);
-      formData.append("section", section);
-      formData.append("altText", altText);
-
-      const res = await fetch("/api/admin/images", {
-        method: "POST",
-        body: formData,
-      });
-
-      const result = await res.json();
-
-      if (!res.ok) throw new Error(result.message);
-
-      setSuccess("Image uploaded successfully!");
-      setTitle("");
-      setSection("Gallery");
-      setAltText("");
-      setFile(null);
-
-      await fetchImages();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Upload failed"
-      );
+      const body = new FormData();
+      body.append("image", file);
+      body.append("page", t.page);
+      body.append("slot", t.slot);
+      body.append("title", t.label);
+      const res = await fetch(API, { method: "POST", body });
+      const j = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(j?.message || "Upload failed");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed");
     } finally {
-      setUploading(false);
+      setBusy("");
     }
   }
 
+  async function remove(img: Img) {
+    if (!window.confirm(`Delete "${img.title}" permanently?`)) return;
+    setOpen(null);
+    const res = await fetch(`${API}?id=${img._id}`, { method: "DELETE" });
+    if (!res.ok) setError("Failed to delete");
+    load();
+  }
+
+  async function move(img: Img, value: string) {
+    if (!value) return;
+    const [page, slot] = value.split("|");
+    const label = PAGES[page].slots.find((s) => s.key === slot)?.label;
+    setError("");
+    const res = await fetch(API, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: img._id, page, slot, title: label }),
+    });
+    if (!res.ok) {
+      const j = await res.json().catch(() => null);
+      setError(j?.message || "Failed to move");
+    }
+    load();
+  }
+
+  const tabBtn = (active: boolean) =>
+    `rounded-md px-3 py-1.5 text-sm ${
+      active ? "bg-white font-semibold shadow-sm" : "text-neutral-500"
+    }`;
+
   return (
-    <div className="space-y-8 p-6 md:p-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2 text-[#a94f2d]">
-          <ImageIcon size={22} />
-          <span className="text-sm font-medium">Content Management</span>
-        </div>
+    <div className="p-6">
+      <h1 className="text-3xl font-semibold">Media Library</h1>
+      <p className="mt-1 text-neutral-500">Pick a page, then manage the image for each place on it.</p>
 
-        <h1 className="mt-2 text-2xl font-semibold text-[#29251f]">
-          Media Library
-        </h1>
+      <input
+        ref={fileRef}
+        type="file"
+        hidden
+        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+        onChange={(e) => {
+          onFile(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
 
-        <p className="mt-1 text-sm text-[#786f63]">
-          Upload and manage images used across your MahaKumbh website.
-        </p>
-      </div>
-
-      {/* Upload section */}
-      <Card className="border-[#e8dfd2] shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-lg text-[#29251f]">
-            Upload New Image
-          </CardTitle>
-          <CardDescription>
-            Add an image to your website's media collection.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <form onSubmit={handleUpload} className="grid gap-6 md:grid-cols-2">
-
-            {/* Image selection */}
-            <div className="space-y-3">
-              <label className="text-sm font-medium">Choose Image</label>
-
-              <label className="flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#d9cabb] bg-[#faf7f0] p-4 text-center transition hover:border-[#a94f2d]">
-                {preview ? (
-                  <img
-                    src={preview}
-                    alt="Selected preview"
-                    className="max-h-48 w-full rounded-md object-contain"
-                  />
-                ) : (
-                  <>
-                    <ImagePlus size={34} className="text-[#a94f2d]" />
-                    <p className="mt-3 text-sm font-medium text-[#493326]">
-                      Click to select an image
-                    </p>
-                    <p className="mt-1 text-xs text-[#786f63]">
-                      JPG, PNG or WEBP · Maximum 4MB
-                    </p>
-                  </>
-                )}
-
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/svg+sxml"
-                  className="hidden"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
-                />
-              </label>
-
-              {file && (
-                <p className="text-xs text-[#786f63]">{file.name}</p>
-              )}
-            </div>
-
-            {/* Image details */}
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Image Title</label>
-                <Input
-                  placeholder="Enter image title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Website Section</label>
-                <select
-                  value={section}
-                  onChange={(e) => setSection(e.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-[#a94f2d]"
-                >
-                  <option value="Gallery">Gallery</option>
-                  <option value="Events">Events</option>
-                  <option value="Places">Places</option>
-                  <option value="Hero">Hero</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Alt Text
-                </label>
-                <Input
-                  placeholder="Describe the image"
-                  value={altText}
-                  onChange={(e) => setAltText(e.target.value)}
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={uploading || !file}
-                className="w-full bg-[#a94f2d] hover:bg-[#8f4329]"
-              >
-                {uploading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Uploading...
-                  </>
-                ) : (
-                  <>
-                    <Upload className="mr-2 h-4 w-4" />
-                    Upload Image
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-
-          {error && (
-            <p className="mt-4 text-sm text-red-600">{error}</p>
-          )}
-
-          {success && (
-            <p className="mt-4 text-sm text-green-700">{success}</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Uploaded images */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-[#29251f]">
-              Uploaded Images
-            </h2>
-            <p className="text-sm text-[#786f63]">
-              {images.length} images in your library
-            </p>
-          </div>
-
-          <Button variant="outline" onClick={fetchImages}>
-            Refresh
-          </Button>
-        </div>
-
-        {loading ? (
-          <div className="py-12 text-center text-sm text-[#786f63]">
-            Loading images...
-          </div>
-        ) : images.length === 0 ? (
-          <Card className="border-dashed border-[#d9cabb] shadow-none">
-            <CardContent className="flex flex-col items-center py-12 text-center">
-              <ImageIcon size={36} className="text-[#a94f2d]" />
-              <p className="mt-3 font-medium text-[#493326]">
-                No images uploaded yet
-              </p>
-              <p className="mt-1 text-sm text-[#786f63]">
-                Your uploaded images will appear here.
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {images.map((image) => (
-              <Card key={image._id} className="overflow-hidden border-[#e8dfd2] shadow-sm">
-                <div className="aspect-[4/3] bg-[#f1eadd]">
-                  <img
-                    src={image.imageUrl}
-                    alt={image.altText || image.title}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                <CardContent className="space-y-2 p-4">
-                  <h3 className="truncate font-medium text-[#29251f]">
-                    {image.title}
-                  </h3>
-
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-[#f1eadd] px-3 py-1 text-xs text-[#8f4329]">
-                      {image.section}
-                    </span>
-
-                    <span className="text-xs text-[#786f63]">
-                      {new Date(image.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      {/* tabs */}
+      <div className="mt-6 inline-flex flex-wrap gap-1 rounded-lg bg-neutral-100 p-1">
+        {Object.entries(PAGES).map(([key, p]) => (
+          <button key={key} onClick={() => setTab(key)} className={tabBtn(tab === key)}>
+            {p.label} ({p.slots.filter((s) => find(key, s.key)).length}/{p.slots.length})
+          </button>
+        ))}
+        {unsorted.length > 0 && (
+          <button onClick={() => setTab("unsorted")} className={tabBtn(tab === "unsorted")}>
+            Unsorted ({unsorted.length})
+          </button>
         )}
       </div>
+
+      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+
+      <div className="mt-6 rounded-2xl border bg-white p-6">
+        {loading ? (
+          <p className="text-sm text-neutral-500">Loading…</p>
+        ) : tab === "unsorted" ? (
+          <>
+            <h2 className="font-semibold">Unsorted images</h2>
+            <p className="mb-4 text-sm text-neutral-500">
+              Use "Move to…" to put each image on the right page and spot.
+            </p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {unsorted.map((img) => (
+                <div key={img._id} className="overflow-hidden rounded-xl border">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.imageUrl} alt={img.title} className="aspect-[16/10] w-full object-cover" />
+                  <div className="space-y-2 p-3">
+                    <p className="font-medium">{img.title}</p>
+                    <select
+                      defaultValue=""
+                      onChange={(e) => move(img, e.target.value)}
+                      className="w-full rounded-md border px-2 py-1.5 text-sm"
+                    >
+                      <option value="">Move to…</option>
+                      {Object.entries(PAGES).map(([pk, p]) => (
+                        <optgroup key={pk} label={p.label}>
+                          {p.slots.map((s) => (
+                            <option key={s.key} value={`${pk}|${s.key}`} disabled={!!find(pk, s.key)}>
+                              {s.label}
+                              {find(pk, s.key) ? " (filled)" : ""}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                    <button onClick={() => remove(img)} className="text-xs text-red-600 hover:underline">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="font-semibold">{PAGES[tab].label} page images</h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {PAGES[tab].slots.map((s) => {
+                const img = find(tab, s.key);
+                const target: Target = { page: tab, slot: s.key, label: s.label };
+                const working = busy === `${tab}-${s.key}`;
+                return (
+                  <div key={s.key} className="overflow-hidden rounded-xl border">
+                    <button
+                      type="button"
+                      disabled={working}
+                      onClick={() => (img ? setOpen({ img, target }) : pick(target))}
+                      className="relative block aspect-[16/10] w-full bg-neutral-50"
+                    >
+                      {img ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={img.imageUrl} alt={s.label} className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="flex h-full items-center justify-center text-sm text-neutral-500">
+                          + Upload image
+                        </span>
+                      )}
+                      {working && (
+                        <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-sm">
+                          Uploading…
+                        </span>
+                      )}
+                    </button>
+                    <div className="p-3">
+                      <p className="font-medium">{s.label}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Preview / Replace popup */}
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setOpen(null)}
+        >
+          <div
+            className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={open.img.imageUrl} alt={open.target.label} className="max-h-[70vh] w-full object-contain bg-neutral-100" />
+            <div className="flex items-center justify-between gap-3 p-4">
+              <p className="font-medium">{open.target.label}</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => pick(open.target)}
+                  className="rounded-md bg-black px-4 py-2 text-sm text-white"
+                >
+                  Replace image
+                </button>
+                <button
+                  onClick={() => remove(open.img)}
+                  className="rounded-md border px-4 py-2 text-sm text-red-600"
+                >
+                  Delete
+                </button>
+                <button onClick={() => setOpen(null)} className="rounded-md border px-4 py-2 text-sm">
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
