@@ -7,6 +7,7 @@ import { Check, ImagePlus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 
 type Package = "basic" | "premium";
 
@@ -57,25 +58,53 @@ export default function BookingPage() {
     setPreview(URL.createObjectURL(file));
   }
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      const res = await fetch("/api/booking", { method: "POST", body: new FormData(e.currentTarget) });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(data?.message ?? "Something went wrong. Please try again.");
-        return;
-      }
-      setDone(true);
-    } catch {
-      setError("Something went wrong. Please check your details and try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
+ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
+  try {
+    const form = e.currentTarget;
+
+    const res = await fetch("/api/booking", {
+      method: "POST",
+      body: new FormData(form),
+    });
+
+    const data = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      const message = data?.message ?? "Something went wrong. Please try again.";
+      setError(message);
+      toast.error(message);
+      return;
+    }
+
+    toast.success("Booking submitted successfully!");
+
+    form.reset();
+    setPkg("basic");
+    setForWhom("");
+
+    if (preview) {
+      URL.revokeObjectURL(preview);
+      setPreview(null);
+    }
+
+    setDone(true);
+
+    setTimeout(() => {
+      setDone(false);
+    }, 5000);
+
+  } catch {
+    const message = "Something went wrong. Please check your details and try again.";
+    setError(message);
+    toast.error(message);
+  } finally {
+    setLoading(false);
+  }
+}
   if (done)
     return (
       <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-[#faf7f0] px-6 text-center">
@@ -104,15 +133,73 @@ export default function BookingPage() {
   );
 
   return (
-    // pb-32 leaves room for the sticky bottom bar on mobile
-    <main className="min-h-screen bg-[#faf7f0] pb-32 text-[#29251f] sm:px-6 sm:py-16 sm:pb-16">
-      <div className="mx-auto max-w-xl">
-        <h1 className="px-5 pb-4 pt-8 text-left font-serif text-3xl text-[#3d2c20] sm:p-0 sm:text-center sm:text-4xl">
-          Start booking
-          <span className="mt-1 block font-sans text-sm font-normal text-[#786f63] sm:hidden">
-            Fill in the details below. It takes about a minute.
-          </span>
-        </h1>
+    <main className="min-h-screen bg-[#faf7f0] px-4 pb-32 text-[#29251f] sm:px-6 sm:py-14 sm:pb-16">
+      <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(560px,1.1fr)] lg:gap-14">
+        <section className="px-1 pt-0 sm:px-0 sm:pt-0 lg:sticky lg:top-20">
+          <h1 className="max-w-xl font-sans text-2xl font-bold leading-[1.0] tracking-tight text-[#29251f] sm:text-3xl xl:text-5xl">
+            A sacred experience,
+            <span className="mt-1 block text-[#a94f2d]">wherever you are.</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-5 text-[#786f63] sm:text-sm">
+            We offer a thoughtful way to share your details, submit a photograph and take part in this special spiritual occasion from wherever you are.
+          </p>
+          <div className="mt-3 overflow-hidden rounded-2xl border border-[#eadcc9] bg-[#fffaf3]">
+            <div className="grid grid-cols-3 divide-x divide-[#e1cfb8] px-2 py-4 text-center">
+              <div className="px-1">
+                <p className="text-lg font-bold text-[#a94f2d]">01</p>
+                <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#786f63]">Choose</p>
+              </div>
+              <div className="px-1">
+                <p className="text-lg font-bold text-[#a94f2d]">02</p>
+                <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#786f63]">Personalise</p>
+              </div>
+              <div className="px-1">
+                <p className="text-lg font-bold text-[#a94f2d]">03</p>
+                <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#786f63]">Submit</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <h2 className="font-sans text-xl font-bold text-[#3d2c20]">How it works</h2>
+            <div className="mt-5 space-y-5">
+              <div className="flex gap-4">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#a94f2d] text-sm font-bold text-white">1</span>
+                <div>
+                  <h3 className="font-semibold text-[#3d2c20]">Choose your experience</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#786f63]">Compare the Basic and Premium options and select the one that suits you.</p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#a94f2d] text-sm font-bold text-white">2</span>
+                <div>
+                  <h3 className="font-semibold text-[#3d2c20]">Share your details</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#786f63]">Enter the requested information and upload your JPG or PNG photograph.</p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#a94f2d] text-sm font-bold text-white">3</span>
+                <div>
+                  <h3 className="font-semibold text-[#3d2c20]">Submit your booking</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#786f63]">Send your request. The page will show a confirmation when your booking is received.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-8 border-l-2 border-[#d6a64f] pl-4 text-sm italic leading-6 text-[#786f63]">
+            Created for devotees who want to feel connected to the sacred occasion, even when they cannot be there in person.
+          </p>
+        </section>
+
+        {/* Original booking form — its fields, state, pricing and submission remain unchanged */}
+        <div className="mx-auto w-full max-w-xl lg:max-w-none">
+          <h2 className="border-b border-[#e8ddce] px-1 pb-5 text-left font-sans text-2xl font-bold tracking-tight text-[#3d2c20] sm:px-0 sm:text-3xl">
+  Start Your Booking
+  <span className="mt-2 block text-sm font-normal leading-6 text-[#786f63]">
+    Fill in your details below to begin your sacred experience.
+  </span>
+</h2>
 
         <motion.form
           onSubmit={onSubmit}
@@ -362,6 +449,7 @@ export default function BookingPage() {
             </Button>
           </div>
         </motion.form>
+        </div>
       </div>
     </main>
   );

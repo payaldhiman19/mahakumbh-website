@@ -150,11 +150,10 @@ const logoImage = (result.data || []).find(
 
         <Link
          href="/book"
-        className="hidden items-center justify-center rounded-full border border-[#c9a989] bg-[#ead8c2] px-7 py-3 text-sm font-semibold text-[#493326] shadow-sm transition-all duration-300 hover:border-[#a94f2d] hover:bg-[#a94f2d] hover:text-white lg:inline-flex">
-        Start Booking
+        className="hidden items-center justify-center rounded-full border bg-[#a94f2d] px-7 py-3 text-sm font-semibold !text-white shadow-md transition-all duration-300 hover:border-[#873b25] hover:bg-[#873b25] hover:!text-white lg:inline-flex">
+       Start Booking
         </Link>
-        {/* Mobile menu */}
-        {/* Mobile menu */}
+      
 <Sheet>
   <SheetTrigger
     render={

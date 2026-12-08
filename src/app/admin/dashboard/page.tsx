@@ -85,8 +85,8 @@ async function DashboardContent() {
     Booking.countDocuments({ status: "confirmed" }),
     Booking.countDocuments({ status: "done" }),
     Booking.countDocuments({ status: "cancelled" }),
-    Booking.find().sort({ createdAt: -1 }).limit(5).lean(),
-    Contact.find().sort({ createdAt: -1 }).limit(5).lean(),
+    Booking.find().sort({ createdAt: -1 }).limit(4).lean(),
+    Contact.find().sort({ createdAt: -1 }).limit(4).lean(),
   ]);
 
   const stats = [
@@ -119,8 +119,6 @@ async function DashboardContent() {
 
   return (
     <div className="space-y-10">
-
-      {/* Heading */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#493326] via-[#7a3b22] to-[#a94f2d] p-8 shadow-lg sm:p-10">
         <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-16 right-24 h-40 w-40 rounded-full bg-white/5" />
@@ -160,7 +158,7 @@ async function DashboardContent() {
                 </div>
               </div>
 
-              <h2 className="mt-5 text-4xl font-extrabold text-[#493326]">
+              <h2 className="mt-5 text-4xl font-bold text-[#493326]">
                 {item.value}
               </h2>
 

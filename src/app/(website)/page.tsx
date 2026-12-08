@@ -4,6 +4,7 @@ import AboutSection from "../components/home/AboutSection";
 import EventsSection from "../components/home/EventsSection";
 import DevoteesBeyondSection from "../components/home/Devoteesbeyond";
 import ArticlesSection from "../components/home/ArticlesSection";
+import BookingBanner from "../components/home/BookingBanner";
 
 export default function HomePage() {
   return (
@@ -13,6 +14,8 @@ export default function HomePage() {
       <EventsSection />
       <DevoteesBeyondSection />
       <ArticlesSection />
+      <BookingBanner />
+
     </>
   );
 }

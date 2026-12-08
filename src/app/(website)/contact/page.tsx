@@ -9,8 +9,10 @@ import {
   Phone,
   Clock,
   Send,
+  CheckCircle,
   ArrowRight,
 } from "lucide-react";
+import { toast } from "sonner";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -67,7 +69,7 @@ export default function ContactUs() {
     message: "",
   });
 const [loading, setLoading] = useState(false);
-const [response, setResponse] = useState("");
+const [submitted, setSubmitted] = useState(false);
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -81,7 +83,6 @@ const [response, setResponse] = useState("");
     e.preventDefault();
     try{
       setLoading(true);
-      setResponse("");
     const res=await fetch("/api/contact",{
       method:"POST",
       headers:{
@@ -93,16 +94,22 @@ const [response, setResponse] = useState("");
     if(!res.ok){
       throw new Error(data.message || "Something went wrong");
     }
-    setResponse("Message sent successfully!");
+    toast.success("Message sent successfully!");
     setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+});
+
+setSubmitted(true);
+
+setTimeout(() => {
+  setSubmitted(false);
+}, 5000);
     }catch(error:any){
       console.error("Error submitting form:", error);
-      setResponse(error.message || "An error occurred while sending the message.");
+toast.error(error.message || "An error occurred while sending the message.");
     }finally{
       setLoading(false);
     }
@@ -122,14 +129,14 @@ const [response, setResponse] = useState("");
           >
             <motion.p
               variants={itemVariants}
-              className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-[#a16b48]"
+              className="mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#a16b48]"
             >
               Contact Information
             </motion.p>
 
             <motion.h2
               variants={itemVariants}
-              className="font-serif text-4xl leading-tight text-[#65432f] md:text-5xl"
+              className="font-serif text-4xl font-bold leading-tight text-[#65432f] md:text-5xl"
             >
               Let's Start a
               <br />
@@ -138,7 +145,7 @@ const [response, setResponse] = useState("");
 
             <motion.p
               variants={itemVariants}
-              className="mt-6 max-w-md text-base leading-8 text-[#786b5b]"
+              className="mt-5 max-w-md text-base leading-6 text-[#786b5b]"
             >
               Whether you're planning your visit or looking for
               information about the sacred gathering, reach out to us.
@@ -188,8 +195,27 @@ const [response, setResponse] = useState("");
               Fill out the form below and we'll get back to you.
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      {submitted ? (
+  <div className="mt-8 flex min-h-[350px] flex-col items-center justify-center text-center">
+    <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#e8f2e8]">
+      <CheckCircle size={34} className="text-green-700" />
+    </div>
 
+    <h3 className="font-serif text-2xl font-semibold text-[#65432f]">
+      Thank You!
+    </h3>
+
+    <p className="mt-3 max-w-sm text-sm leading-7 text-[#857563]">
+      Your message has been received successfully.
+      Our team will get back to you soon.
+    </p>
+
+    <p className="mt-5 text-xs text-[#a16b48]">
+      You can send another message shortly.
+    </p>
+  </div>
+) : (
+  <form onSubmit={handleSubmit} className="mt-8 space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-medium text-[#65432f]">
                   Your Name
@@ -257,12 +283,8 @@ const [response, setResponse] = useState("");
                {loading ? "Sending..." : "Send Message"}
                <Send size={16} />
              </button>
-             {response && (
-  <p className="text-sm text-[#65432f]" role="status">
-    {response}
-  </p>
-)}
             </form>
+)}
           </motion.div>
         </div>
       </section>

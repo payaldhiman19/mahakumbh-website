@@ -43,16 +43,16 @@ export default function ArticlesSection() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#a94f2d]">
+            <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#a94f2d]">
               The Mahakumbh Journal
             </div>
 
-            <h2 className="font-serif text-4xl text-[#29251f] md:text-5xl">
+            <h2 className="font-serif font-bold text-4xl text-[#29251f] md:text-5xl">
               Stories Worth{" "}
               <span className="italic text-[#a94f2d]">Exploring</span>
             </h2>
 
-            <p className="mt-4 max-w-xl text-sm leading-7 text-[#786f63] md:text-base">
+            <p className="mt-4 max-w-xl text-gray-700 text-sm leading-7 text-[#786f63] md:text-base">
               Discover the history, culture and sacred traditions that
               continue to shape the spirit of Mahakumbh and Prayagraj.
             </p>
@@ -85,11 +85,11 @@ export default function ArticlesSection() {
               <div className="relative z-10 mt-12 flex-1">
                 <div className="mb-5 h-px w-12 bg-[#a94f2d]/60 transition-all duration-500 group-hover:w-20" />
 
-                <h3 className="font-serif text-2xl leading-snug text-[#29251f] transition-colors duration-300 group-hover:text-[#a94f2d]">
+                <h3 className="font-serif text-2xl font-semibold leading-snug text-[#29251f] transition-colors duration-300 group-hover:text-[#a94f2d]">
                   {article.title}
                 </h3>
 
-                <p className="mt-5 text-sm leading-7 text-[#786f63]">
+                <p className="mt-5 text-sm text-gray-700 leading-7 text-[#786f63]">
                   {article.description}
                 </p>
               </div>

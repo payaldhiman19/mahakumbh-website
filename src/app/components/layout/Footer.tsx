@@ -115,7 +115,7 @@ const logoImage = (result.data || []).find(
 
             <p className="text-sm leading-7 text-[#786f63]">
               Have questions or need information about your visit
-              to Prayagraj?
+              to Nasik?
             </p>
 
             <a

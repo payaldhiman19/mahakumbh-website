@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { motion, useScroll, useSpring, type Variants } from "framer-motion";
 import {
   CalendarDays,
@@ -20,6 +19,8 @@ type ImageItem = {
   page: string;
   slot: string;
   imageUrl: string;
+  altText?: string;
+  mediaType?: "image" | "video";
 };
 
 type ImportantDate = {
@@ -37,6 +38,42 @@ type Highlight = {
   description: string;
   sourcePath: string;
 };
+
+// Reusable image/video component
+function MediaDisplay({
+  media,
+  alt,
+  className,
+}: {
+  media?: ImageItem;
+  alt: string;
+  className: string;
+}) {
+  if (!media?.imageUrl) return null;
+
+  if (media.mediaType === "video") {
+    return (
+      <video
+        src={media.imageUrl}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-label={alt}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <img
+      src={media.imageUrl}
+      alt={alt}
+      className={className}
+    />
+  );
+}
 
 const importantDates: ImportantDate[] = [
   {
@@ -97,7 +134,7 @@ const highlights: Highlight[] = [
     subtitle: "Godavari River",
     description:
       "Ramtirth at Ramkund is one of the principal bathing locations during Simhastha. It is an important centre for Vaishnava akhada bathing traditions.",
-    sourcePath: "ramkund", // was "events/ramkund.jpg"
+    sourcePath: "ramkund",
   },
   {
     location: "Trimbakeshwar",
@@ -105,7 +142,7 @@ const highlights: Highlight[] = [
     subtitle: "Kushavarta Tirth",
     description:
       "Located near the Trimbakeshwar Jyotirlinga, Kushavarta Tirth is the sacred bathing location associated with Shaiva akhada traditions.",
-    sourcePath: "kushavarta", // was "events/kushavarta.jpg"
+    sourcePath: "kushavarta",
   },
 ];
 
@@ -113,12 +150,20 @@ const viewportOnce = { once: true, margin: "-80px" } as const;
 
 const fadeUpVariants: Variants = {
   hidden: { opacity: 0, y: 25 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: "easeOut" },
+  },
 };
 
 const slideInRightVariants: Variants = {
   hidden: { opacity: 0, x: 20 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.6, ease: "easeOut" },
+  },
 };
 
 const staggeredCardVariants: Variants = {
@@ -137,12 +182,20 @@ const timelineItemVariants: Variants = {
 
 const timelineIconVariants: Variants = {
   hidden: { scale: 0.6, opacity: 0 },
-  visible: { scale: 1, opacity: 1, transition: { duration: 0.4 } },
+  visible: {
+    scale: 1,
+    opacity: 1,
+    transition: { duration: 0.4 },
+  },
 };
 
 const timelineCardVariants: Variants = {
   hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: "easeOut" },
+  },
 };
 
 type GoldTagProps = {
@@ -166,15 +219,23 @@ type SectionHeadingProps = {
   description?: string;
 };
 
-function SectionHeading({ eyebrow, title, description }: SectionHeadingProps) {
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+}: SectionHeadingProps) {
   return (
-    <div>
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#a94f2d]">
+    <div className="flex flex-col items-start text-left">
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-[#a94f2d] md:text-sm">
         {eyebrow}
       </p>
-      <h2 className="font-serif text-4xl md:text-5xl">{title}</h2>
+
+      <h2 className="font-sans text-4xl font-bold leading-[1.08] tracking-tight text-[#29251f] md:text-5xl">
+        {title}
+      </h2>
+
       {description && (
-        <p className="mt-4 max-w-2xl leading-7 text-[#786f63]">
+        <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-[#786f63]">
           {description}
         </p>
       )}
@@ -182,18 +243,15 @@ function SectionHeading({ eyebrow, title, description }: SectionHeadingProps) {
   );
 }
 
-function HeroSection({ image }: { image: string }) {
+// Hero Section
+function HeroSection({ media }: { media?: ImageItem }) {
   return (
-    <section className="relative flex min-h-[660px] items-center">
-      {image && (
-        <Image
-          src={image}
-          alt="A large gathering of pilgrims at a Kumbh Mela"
-          fill
-          priority
-          className="object-cover"
-        />
-      )}
+    <section className="relative flex min-h-[750px] items-center overflow-hidden bg-cover bg-center md:min-h-[790px]">
+      <MediaDisplay
+        media={media}
+        alt="A large gathering of pilgrims at a Kumbh Mela"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
 
       <div className="absolute inset-0 bg-gradient-to-r from-[#29180f]/90 via-[#392317]/65 to-[#392317]/10" />
 
@@ -209,12 +267,12 @@ function HeroSection({ image }: { image: string }) {
             Upcoming Kumbh Mela
           </GoldTag>
 
-          <h1 className="mt-7 font-serif text-5xl leading-[1.1] text-white md:text-7xl">
+          <h1 className="mt-7 font-sans font-bold text-5xl leading-[1.1] text-white md:text-7xl">
             Nashik–Trimbakeshwar
             <span className="block text-[#efc47e]">Simhastha 2027</span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-8 text-white/85 md:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-7 text-white/85 md:text-lg">
             A sacred gathering along the Godavari, bringing together pilgrims,
             saints and akhadas for one of India&apos;s most significant Kumbh
             traditions.
@@ -225,6 +283,7 @@ function HeroSection({ image }: { image: string }) {
               <MapPin size={18} className="text-[#efc47e]" />
               Nashik &amp; Trimbakeshwar
             </div>
+
             <div className="flex items-center gap-2">
               <CalendarDays size={18} className="text-[#efc47e]" />
               2026 – 2028
@@ -236,7 +295,8 @@ function HeroSection({ image }: { image: string }) {
   );
 }
 
-function GatheringSection({ image }: { image: string }) {
+// Gathering Section
+function GatheringSection({ media }: { media?: ImageItem }) {
   return (
     <section className="px-6 py-20 md:px-12 lg:px-20">
       <div className="mx-auto max-w-7xl">
@@ -256,14 +316,11 @@ function GatheringSection({ image }: { image: string }) {
             viewport={{ once: true }}
             className="group relative min-h-[480px] overflow-hidden rounded-2xl"
           >
-            {image && (
-              <Image
-                src={image}
-                alt="A sacred river pilgrimage gathering"
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            )}
+            <MediaDisplay
+              media={media}
+              alt="A sacred river pilgrimage gathering"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
 
             <div className="absolute inset-0 bg-gradient-to-t from-[#21150e]/95 via-[#21150e]/35 to-transparent" />
 
@@ -276,11 +333,11 @@ function GatheringSection({ image }: { image: string }) {
                 Nashik – Trimbakeshwar
               </p>
 
-              <h3 className="mt-3 font-serif text-4xl md:text-5xl">
+              <h3 className="mt-3 font-serif font-bold text-4xl md:text-5xl">
                 A Journey of Faith
               </h3>
 
-              <p className="mt-4 max-w-lg text-sm leading-7 text-white/80">
+              <p className="mt-4 max-w-lg text-sm font-bold leading-7 text-white/80">
                 The Simhastha is traditionally held every twelve years when
                 Jupiter enters Leo (Simha Rashi). The festival unfolds across
                 Nashik and Trimbakeshwar.
@@ -291,6 +348,7 @@ function GatheringSection({ image }: { image: string }) {
                   <CalendarDays size={18} className="text-[#efc47e]" />
                   31 Oct 2026 – 24 Jul 2028
                 </div>
+
                 <div className="flex items-center gap-2">
                   <MapPin size={18} className="text-[#efc47e]" />
                   Maharashtra, India
@@ -308,18 +366,18 @@ function GatheringSection({ image }: { image: string }) {
             <Card className="h-full justify-between gap-0 rounded-2xl border-0 bg-[#a94f2d] p-7 text-white shadow-none md:p-9">
               <div>
                 <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#f0c783] text-[#493326]">
-                  <Waves size={27} />
+                  <CalendarDays size={18} className="text-white/80" />
                 </div>
 
                 <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-[#f0c783]">
                   Important Bathing Day
                 </p>
 
-                <h3 className="mt-3 font-serif text-3xl md:text-4xl">
+                <h3 className="mt-3 font-bold font-serif text-3xl md:text-4xl">
                   First Amrut Snan
                 </h3>
 
-                <p className="mt-4 text-sm leading-7 text-white/80">
+                <p className="mt-4 text-sm font-semibold leading-6 text-white/80">
                   The first major sacred bathing occasion of Simhastha,
                   observed on Somvati Amavasya.
                 </p>
@@ -337,12 +395,6 @@ function GatheringSection({ image }: { image: string }) {
             </Card>
           </motion.div>
         </div>
-
-        <p className="mt-4 text-xs leading-6 text-[#786f63]">
-          The Maharashtra government uses the term &quot;Amrut Snan&quot; in its
-          official schedule. These principal bathing days have traditionally
-          also been called Shahi Snan.
-        </p>
       </div>
     </section>
   );
@@ -391,11 +443,11 @@ function DateItem({ item, index }: DateItemProps) {
               {item.date} · {item.year}
             </Badge>
 
-            <h3 className="mt-3 font-serif text-xl text-[#70452f] md:text-2xl">
+            <h3 className="mt-3 font-serif font-bold text-xl text-[#70452f] md:text-2xl">
               {item.title}
             </h3>
 
-            <p className="mt-2 text-sm leading-6 text-[#786f63]">
+            <p className="mt-2 text-sm font-semibold leading-6 text-[#786f63]">
               {item.description}
             </p>
 
@@ -411,6 +463,7 @@ function DateItem({ item, index }: DateItemProps) {
   );
 }
 
+// Important Dates Section
 function ImportantDatesSection() {
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -434,17 +487,17 @@ function ImportantDatesSection() {
           viewport={viewportOnce}
           className="mb-16 text-center"
         >
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#a94f2d]">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#a94f2d]">
             Mark Your Calendar
           </p>
 
-          <h2 className="font-serif text-4xl text-[#70452f] md:text-5xl">
+          <h2 className="font-sans font-bold text-4xl text-[#70452f] md:text-5xl">
             Important Dates
           </h2>
 
           <div className="mx-auto mt-5 h-px w-24 bg-[#c28b36]" />
 
-          <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[#786f63]">
+          <p className="mx-auto mt-5 max-w-md text-sm font-semibold leading-7 text-[#786f63]">
             Key ceremonies and bathing occasions scheduled throughout the
             Simhastha period.
           </p>
@@ -472,10 +525,10 @@ function ImportantDatesSection() {
 type LocationCardProps = {
   place: Highlight;
   index: number;
-  image: string;
+  media?: ImageItem;
 };
 
-function LocationCard({ place, index, image }: LocationCardProps) {
+function LocationCard({ place, index, media }: LocationCardProps) {
   return (
     <motion.div
       variants={staggeredCardVariants}
@@ -486,17 +539,16 @@ function LocationCard({ place, index, image }: LocationCardProps) {
     >
       <Card className="gap-0 overflow-hidden rounded-xl border-0 bg-[#f1eadd] py-0 shadow-none">
         <div className="relative h-[280px]">
-          {image && (
-            <Image
-              src={image}
-              alt={place.title}
-              fill
-              className="object-cover"
-            />
-          )}
+          <MediaDisplay
+            media={media}
+            alt={place.title}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
 
           <div className="absolute left-5 top-5">
-            <GoldTag className="tracking-wider">{place.location}</GoldTag>
+            <GoldTag className="tracking-wider">
+              {place.location}
+            </GoldTag>
           </div>
         </div>
 
@@ -505,9 +557,11 @@ function LocationCard({ place, index, image }: LocationCardProps) {
             {place.subtitle}
           </p>
 
-          <h3 className="mt-2 font-serif text-3xl">{place.title}</h3>
+          <h3 className="mt-2 font-serif font-bold text-3xl">
+            {place.title}
+          </h3>
 
-          <p className="mt-4 text-sm leading-7 text-[#786f63]">
+          <p className="mt-4 text-sm font-semibold leading-7 text-[#786f63]">
             {place.description}
           </p>
         </CardContent>
@@ -516,7 +570,12 @@ function LocationCard({ place, index, image }: LocationCardProps) {
   );
 }
 
-function LocationsSection({ getImage }: { getImage: (path: string) => string }) {
+// Locations Section
+function LocationsSection({
+  getMedia,
+}: {
+  getMedia: (path: string) => ImageItem | undefined;
+}) {
   return (
     <section className="px-6 py-20 md:px-12 lg:px-20">
       <div className="mx-auto max-w-7xl">
@@ -534,7 +593,7 @@ function LocationsSection({ getImage }: { getImage: (path: string) => string }) 
               key={place.title}
               place={place}
               index={index}
-              image={getImage(place.sourcePath)}
+              media={getMedia(place.sourcePath)}
             />
           ))}
         </div>
@@ -543,13 +602,18 @@ function LocationsSection({ getImage }: { getImage: (path: string) => string }) 
   );
 }
 
+// Main Events Page
 export default function EventsPage() {
   const [images, setImages] = useState<ImageItem[]>([]);
 
   useEffect(() => {
     const fetchImages = async () => {
       try {
-        const response = await fetch("/api/admin/images");
+        const response = await fetch(
+          "/api/admin/images?page=events",
+          { cache: "no-store" }
+        );
+
         const result = await response.json();
 
         if (response.ok) {
@@ -563,15 +627,20 @@ export default function EventsPage() {
     fetchImages();
   }, []);
 
-const getImage = (slot: string) =>
-  images.find((i) => i.page === "events" && i.slot === slot)?.imageUrl || "";
+  const getMedia = (slot: string) =>
+    images.find(
+      (i) => i.page === "events" && i.slot === slot
+    );
 
   return (
     <main className="overflow-hidden bg-[#faf7f0] text-[#29251f]">
-      <HeroSection image={getImage("hero")} />
-      <GatheringSection image={getImage("gathering")} />      
+      <HeroSection media={getMedia("hero")} />
+
+      <GatheringSection media={getMedia("gathering")} />
+
       <ImportantDatesSection />
-      <LocationsSection getImage={getImage} />
+
+      <LocationsSection getMedia={getMedia} />
     </main>
   );
 }

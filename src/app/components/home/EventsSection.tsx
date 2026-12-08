@@ -123,19 +123,27 @@ const getImage = (slot: string) =>
           >
             <motion.p
               variants={itemVariants}
-              className="mb-5 text-sm font-semibold uppercase tracking-[0.25em] text-[#a94f2d]"
+              className="mb-3 text-sm font-bold uppercase tracking-[0.15em] text-[#a94f2d]"
             >
               Discover Mahakumbh
             </motion.p>
-
-            <motion.h2
-              variants={itemVariants}
-              className="font-serif text-4xl leading-tight text-[#29251f] md:text-5xl"
-            >
-              Sacred Experiences
-              <br />
+           <motion.h2
+            variants={itemVariants}
+            className="font-sans text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-[#29251f] md:text-5xl lg:text-6xl"
+          >
+            Sacred Experiences
+            <span className="mt-1 block text-[#a94f2d]">
               & Places to Explore
-            </motion.h2>
+            </span>
+          </motion.h2>
+           <motion.p
+            variants={itemVariants}
+            className="mt-6 max-w-2xl text-gray-700 text-base leading-8 text-[#786f63] md:text-lg"
+          >
+            Explore the sacred rituals, timeless traditions and
+            spiritual experiences that make Mahakumbh an
+            extraordinary celebration of faith and devotion.
+          </motion.p>
           </motion.div>
 
           <motion.div
@@ -164,7 +172,6 @@ const getImage = (slot: string) =>
                 className="group"
               >
                 <Link href={item.href} className="block">
-                  {/* Image */}
                   <div className="relative h-[300px] overflow-hidden md:h-[330px]">
                     {imageUrl && (
                       <Image
@@ -184,12 +191,12 @@ const getImage = (slot: string) =>
                     </p>
 
                     <div className="flex items-center justify-between gap-3">
-                      <h3 className="font-serif text-2xl text-[#29251f]">
+                      <h3 className="font-serif text-2xl font-bold text-[#29251f]">
                         {item.title}
                       </h3>
                     </div>
 
-                    <p className="mt-3 text-sm leading-7 text-[#786f63]">
+                    <p className="mt-3 text-sm text-gray-700 leading-7 text-[#786f63]">
                       {item.description}
                     </p>
                   </div>

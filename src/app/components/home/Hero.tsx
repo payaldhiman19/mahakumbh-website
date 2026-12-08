@@ -9,6 +9,7 @@ type ImageItem = {
   page: string;
   slot: string;
   imageUrl: string;
+  mediaType?: "image" | "video";
 };
 
 // Background animation
@@ -51,93 +52,127 @@ const itemVariants: Variants = {
 };
 
 export default function Hero() {
-  const [heroImage, setHeroImage] = useState("");
+const [heroMedia, setHeroMedia] = useState<ImageItem | null>(null);
+useEffect(() => {
+  const fetchHeroMedia = async () => {
+    try {
+      const response = await fetch("/api/admin/images?page=home", {
+        cache: "no-store",
+      });
 
-  useEffect(() => {
-    const fetchHeroImage = async () => {
-      try {
-       const response = await fetch("/api/admin/images?page=home");
-const result = await response.json();
+      const result = await response.json();
 
-if (response.ok) {
-  const image = (result.data || []).find(
-    (item: ImageItem) => item.slot === "hero"
-  );
-  if (image) setHeroImage(image.imageUrl);
-        }
-      } catch (error) {
-        console.error("Failed to fetch hero image:", error);
+      if (response.ok) {
+        const media = (result.data || []).find(
+          (item: ImageItem) => item.slot === "hero"
+        );
+
+        if (media) setHeroMedia(media);
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch hero media:", error);
+    }
+  };
 
-    fetchHeroImage();
-  }, []);
+  fetchHeroMedia();
+}, []);
 
   return (
-    <section className="relative flex min-h-[750px] items-center overflow-hidden">
-      {/* Background Image */}
-      <motion.div
-        variants={backgroundVariants}
-        initial="hidden"
-        animate="visible"
-        className="absolute inset-0 bg-cover bg-center"
-        style={{
-          backgroundImage: heroImage ? `url("${heroImage}")` : "none",
-        }}
-      />
+  <section className="relative flex min-h-[650px] items-center overflow-hidden bg-cover bg-center md:min-h-[780px]">
+{/* Background Media */}
+{heroMedia?.mediaType === "video" ? (
+  <motion.video
+    key={heroMedia.imageUrl}
+    variants={backgroundVariants}
+    initial="hidden"
+    animate="visible"
+    autoPlay
+    muted
+    loop
+    playsInline
+    preload="auto"
+    className="absolute inset-0 h-full w-full object-cover"
+  >
+    <source src={heroMedia.imageUrl} type="video/mp4" />
+    Your browser does not support video.
+  </motion.video>
+) : (
+  <motion.div
+    variants={backgroundVariants}
+    initial="hidden"
+    animate="visible"
+    className="absolute inset-0 bg-cover bg-center"
+    style={{
+      backgroundImage: heroMedia?.imageUrl
+        ? `url("${heroMedia.imageUrl}")`
+        : "none",
+    }}
+  />
+)}
+    <div className="absolute inset-0 bg-gradient-to-r from-[#1b100b]/90 via-[#24130e]/65 to-black/20" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
 
-      {/* Dark Overlay */}
-      <div className="absolute inset-0 bg-black/40" />
+    {/* Hero Content */}
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="relative z-10 mx-auto w-full max-w-7xl px-6 py-28 md:px-10"
+    >
+      <div className="flex max-w-3xl flex-col items-start text-left">
 
-      {/* Hero Content */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 mx-auto w-full max-w-7xl px-6 py-28"
-      >
-        <div className="max-w-3xl">
-          {/* Subtitle */}
-          <motion.p
-            variants={itemVariants}
-            className="mb-6 text-xs font-semibold uppercase tracking-[0.3em] text-[#e9bb75] md:text-sm"
-          >
+        {/* Subtitle */}
+        <motion.div
+          variants={itemVariants}
+          className="mb-7 flex items-center gap-3"
+        >
+
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0c783] md:text-sm">
             The World's Largest Spiritual Gathering
-          </motion.p>
+          </p>
+        </motion.div>
 
-          {/* Heading */}
-          <motion.h1
-            variants={itemVariants}
-            className="font-serif text-5xl font-medium leading-[1.1] tracking-tight text-white drop-shadow-lg md:text-7xl"
-          >
-            Where Faith
-            <br />
+        {/* Main Heading */}
+        <motion.h1
+          variants={itemVariants}
+          className="font-sans text-5xl font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-xl md:text-7xl"
+        >
+          Where Faith
+          <span className="mt-1 block text-[#f0c783]">
             Meets Eternity
-          </motion.h1>
+          </span>
+        </motion.h1>
 
-          {/* Description */}
-          <motion.p
-            variants={itemVariants}
-            className="mt-7 max-w-xl text-base leading-8 text-white drop-shadow-md md:text-lg"
-          >
-            Discover the timeless spiritual heritage, sacred traditions
-            and extraordinary journey of Mahakumbh.
-          </motion.p>
+        {/* Description */}
+        <motion.p
+          variants={itemVariants}
+          className="mt-7 max-w-xl text-base font-medium leading-8 text-white/90 md:text-lg"
+        >
+          Discover the timeless spiritual heritage, sacred traditions
+          and extraordinary journey of Mahakumbh.
+        </motion.p>
 
-          {/* Buttons */}
-          <motion.div
-            variants={itemVariants}
-            className="mt-10 flex flex-wrap items-center gap-4"
-          >
-            <Link
-              href="/book"
-              className="inline-flex items-center justify-center rounded-full border border-white/80 bg-black/20 px-7 py-3.5 text-sm font-semibold !text-white transition-colors duration-300 hover:bg-white hover:!text-[#29251f]"
-            >
-              Start Booking
-            </Link>
-          </motion.div>
-        </div>
-      </motion.div>
+        {/* Booking Button */}
+        <motion.div
+          variants={itemVariants}
+          className="mt-9 flex flex-wrap items-center gap-4"
+        >
+          <Link
+            href="/book"
+        className="hidden items-center justify-center rounded-full border bg-[#a94f2d] px-7 py-3 text-sm font-semibold !text-white shadow-md transition-all duration-300 hover:border-[#873b25] hover:bg-[#873b25] hover:!text-white lg:inline-flex">
+            Start Booking
+          </Link>
+        </motion.div>
+
+        {/* Bottom Tagline */}
+        <motion.div
+          variants={itemVariants}
+          className="mt-9 border-[#e9bb75] pl-4"
+        >
+        </motion.div>
+
+      </div>
+    </motion.div>
     </section>
   );
 }

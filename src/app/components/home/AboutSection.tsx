@@ -95,15 +95,14 @@ export default function AboutSection() {
           {/* Subtitle */}
           <motion.p
             variants={itemVariants}
-            className="mb-5 text-sm font-semibold uppercase tracking-[0.25em] text-[#a94f2d]"
+            className="mb-3 text-sm font-bold uppercase tracking-[0.15em] text-[#a94f2d]"
           >
             The Essence of Mahakumbh
           </motion.p>
 
-          {/* Heading */}
           <motion.h2
             variants={itemVariants}
-            className="font-serif text-4xl leading-tight text-[#29251f] md:text-5xl"
+            className="font-sans text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-[#29251f] md:text-5xl lg:text-6xl"
           >
             A Sacred Gathering
             <br />
@@ -113,7 +112,7 @@ export default function AboutSection() {
           {/* Description */}
           <motion.p
             variants={itemVariants}
-            className="mt-7 text-base leading-8 text-[#786f63]"
+            className="mt-7 text-base text-gray-700 leading-8 text-[#786f63]"
           >
             Mahakumbh is a profound celebration of faith, spirituality
             and ancient Indian traditions. It brings together millions
@@ -123,11 +122,13 @@ export default function AboutSection() {
 
           <motion.p
             variants={itemVariants}
-            className="mt-4 text-base leading-8 text-[#786f63]"
+            className="mt-4 text-base text-gray-700 leading-8 text-[#786f63]"
           >
-            At Prayagraj, the sacred confluence of the Ganga, Yamuna
-            and the mythical Saraswati holds a special place in India's
-            spiritual heritage.
+            At Nashik–Trimbakeshwar, the sacred banks of the
+           Godavari River hold a special place in India's
+           spiritual heritage. As the upcoming Simhastha
+           Kumbh Mela 2027 approaches, this holy region
+           prepares to welcome devotees from across the country.
           </motion.p>
 
           {/* Link */}

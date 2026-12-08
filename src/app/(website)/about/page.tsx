@@ -1,6 +1,6 @@
+
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,8 +15,44 @@ type ImageItem = {
   page: string;
   slot: string;
   imageUrl: string;
-  altText: string;
+  altText?: string;
+  mediaType?: "image" | "video";
 };
+
+function MediaDisplay({
+  media,
+  alt,
+  className,
+}: {
+  media?: ImageItem;
+  alt: string;
+  className: string;
+}) {
+  if (!media?.imageUrl) return null;
+
+  if (media.mediaType === "video") {
+    return (
+      <video
+        src={media.imageUrl}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-label={alt}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <img
+      src={media.imageUrl}
+      alt={alt}
+      className={className}
+    />
+  );
+}
 
 const IMAGE_TITLES = {
   hero: "hero",
@@ -103,65 +139,77 @@ export default function AboutPage() {
     fetchImages();
   }, []);
 
-  const getImage = (slot: string) =>
-    images.find((i) => i.page === "about" && i.slot === slot)?.imageUrl;
+  const getMedia = (slot: string) =>
+    images.find(
+      (i) => i.page === "about" && i.slot === slot
+    );
 
-  const heroImage = getImage(IMAGE_TITLES.hero);
-  const introImage = getImage(IMAGE_TITLES.intro);
-  const godavariImage = getImage(IMAGE_TITLES.godavari);
-  const saintsImage = getImage(IMAGE_TITLES.saints);
+  const heroMedia = getMedia(IMAGE_TITLES.hero);
+  const introMedia = getMedia(IMAGE_TITLES.intro);
+  const godavariMedia = getMedia(IMAGE_TITLES.godavari);
+  const saintsMedia = getMedia(IMAGE_TITLES.saints);
 
   return (
     <main className="overflow-hidden bg-[#faf7f1]">
 
       {/* Hero */}
-      <section
-        className="relative flex min-h-[480px] items-center bg-cover bg-center md:min-h-[680px]"
-        style={{
-          backgroundImage: heroImage ? `url('${heroImage}')` : "none",
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-r from-[#24130e]/90 via-[#24130e]/60 to-black/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+      <section className="relative flex min-h-[650px] items-center overflow-hidden bg-cover bg-center md:min-h-[780px]">
 
+        <MediaDisplay
+          media={heroMedia}
+          alt="About Simhastha Kumbh"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+
+        {/* Background Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1b100b]/90 via-[#24130e]/65 to-black/20" />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
+
+        {/* Hero Content */}
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
-          className="relative z-10 mx-auto w-full max-w-7xl px-6 py-24"
+          className="relative z-10 mx-auto w-full max-w-7xl px-6 py-28 md:px-10"
         >
-          <div className="max-w-3xl">
-            <motion.p
-              variants={fadeUp}
-              className="mb-6 text-xs font-semibold uppercase tracking-[0.3em] text-[#e9bb75] md:text-sm"
-            >
-              Our Heritage &amp; Spirituality
-            </motion.p>
+          <div className="flex w-full max-w-3xl flex-col items-start text-left">
 
-            <motion.h1
-              variants={fadeUp}
-              className="font-serif text-5xl font-medium leading-[1.1] tracking-tight text-white drop-shadow-lg md:text-7xl"
-            >
-              About Simhastha Kumbh
-            </motion.h1>
-
-            <motion.p
-              variants={fadeUp}
-              className="mt-7 max-w-xl text-base leading-8 text-white/80 md:text-lg"
-            >
-              A timeless celebration of faith on the banks of the
-              Godavari, rooted in India&apos;s rich cultural heritage.
-            </motion.p>
-
+            {/* Subtitle */}
             <motion.div
               variants={fadeUp}
-              className="mt-10 flex items-center gap-3 text-sm font-medium text-[#f4d5a8]"
+              className="mb-5 w-full text-left"
             >
-              A journey through faith and tradition
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0c783] md:text-sm">
+                Our Heritage & Spirituality
+              </p>
             </motion.div>
+
+            {/* Main Heading */}
+            <motion.h1
+              variants={fadeUp}
+              className="m-0 w-full text-left font-sans text-5xl font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-xl md:text-7xl"
+            >
+              About Simhastha
+              <span className="block text-[#f0c783]">
+                Kumbh
+              </span>
+            </motion.h1>
+
+            {/* Description */}
+            <motion.p
+              variants={fadeUp}
+              className="mt-5 w-full max-w-xl text-left text-base font-medium leading-8 text-white/90 md:text-lg"
+            >
+              A timeless celebration of faith on the sacred banks
+              of the Godavari, rooted in India's rich cultural
+              heritage and centuries-old spiritual traditions.
+            </motion.p>
+
           </div>
         </motion.div>
 
+        {/* Bottom Accent */}
         <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#a94f2d] via-[#e9bb75] to-transparent" />
       </section>
 
@@ -174,19 +222,18 @@ export default function AboutPage() {
           viewport={{ once: true, amount: 0.2 }}
           className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2"
         >
-          <motion.div variants={fadeUp} className="relative mx-auto w-full max-w-xl">
+          <motion.div
+            variants={fadeUp}
+            className="relative mx-auto w-full max-w-xl"
+          >
             <div className="absolute -left-4 -top-4 h-full w-full border border-[#c49a70]" />
 
             <div className="relative h-[380px] overflow-hidden md:h-[520px]">
-              {introImage && (
-                <Image
-                  src={introImage}
-                  alt="Ramkund on the Godavari river in Nashik"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-700 hover:scale-105"
-                />
-              )}
+              <MediaDisplay
+                media={introMedia}
+                alt="Ramkund on the Godavari river in Nashik"
+                className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+              />
             </div>
 
             <div className="absolute -bottom-7 -right-3 bg-[#4b2921] px-7 py-5 shadow-xl md:-right-8">
@@ -200,11 +247,11 @@ export default function AboutPage() {
           </motion.div>
 
           <motion.div variants={fadeUp} className="lg:pl-8">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#a94f2d] md:text-sm">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-[#a94f2d] md:text-sm">
               The Essence of Simhastha Kumbh
             </p>
 
-            <h2 className="font-serif text-4xl font-medium leading-tight tracking-tight text-[#35251f] md:text-5xl">
+            <h2 className="font-serif font-bold text-4xl leading-tight tracking-tight text-[#35251f] md:text-5xl">
               A Gathering Beyond
               <br />
               Boundaries
@@ -212,7 +259,7 @@ export default function AboutPage() {
 
             <div className="mt-7 h-[2px] w-16 bg-[#c49a70]" />
 
-            <p className="mt-7 text-base leading-8 text-[#796b60]">
+            <p className="mt-7 text-base text-gray-700 leading-8 text-[#796b60]">
               The Kumbh Mela at Nashik, known as the Simhastha Kumbh,
               is one of the most significant spiritual gatherings in
               Hindu tradition. It brings together lakhs of pilgrims,
@@ -220,9 +267,9 @@ export default function AboutPage() {
               prayers and spiritual reflection.
             </p>
 
-            <p className="mt-5 text-base leading-8 text-[#796b60]">
+            <p className="mt-5 text-gray-700 text-base leading-8 text-[#796b60]">
               More than a religious gathering, it is an expression
-              of India&apos;s living traditions, where faith, culture
+              of India's living traditions, where faith, culture
               and community come together along the banks of the
               Godavari.
             </p>
@@ -247,14 +294,14 @@ export default function AboutPage() {
 
           <motion.p
             variants={fadeUp}
-            className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#a45b38] md:text-sm"
+            className="mb-5 text-xs font-bold uppercase tracking-[0.15em] text-[#a45b38] md:text-sm"
           >
             The Story Behind the Gathering
           </motion.p>
 
           <motion.h2
             variants={fadeUp}
-            className="font-serif text-4xl font-medium leading-tight tracking-tight text-[#35251f] md:text-6xl"
+            className="font-sans text-4xl font-bold leading-tight tracking-tight text-[#35251f] md:text-6xl"
           >
             The Legend of Amrit
           </motion.h2>
@@ -266,7 +313,7 @@ export default function AboutPage() {
 
           <motion.p
             variants={fadeUp}
-            className="mx-auto mt-8 max-w-3xl text-base leading-8 text-[#796b60]"
+            className="mx-auto mt-8 max-w-3xl text-base text-gray-700 leading-8 text-[#796b60]"
           >
             According to Hindu mythology, the origin of Kumbh
             Mela is connected to Samudra Manthan, the churning
@@ -276,11 +323,11 @@ export default function AboutPage() {
 
           <motion.p
             variants={fadeUp}
-            className="mx-auto mt-5 max-w-3xl text-base leading-8 text-[#796b60]"
+            className="mx-auto mt-5 max-w-3xl text-base text-gray-700 leading-8 text-[#796b60]"
           >
             Legend tells that drops of this nectar fell at four
             sacred locations: Prayagraj, Haridwar, Ujjain and
-            Nashik. Nashik&apos;s Kumbh is held when Jupiter enters
+            Nashik. Nashik's Kumbh is held when Jupiter enters
             Leo (Simha), which is why it is called the Simhastha.
           </motion.p>
         </motion.div>
@@ -296,11 +343,11 @@ export default function AboutPage() {
           className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2"
         >
           <motion.div variants={fadeUp}>
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#a94f2d] md:text-sm">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#a94f2d] md:text-sm">
               The Sacred City
             </p>
 
-            <h2 className="font-serif text-4xl font-medium leading-tight tracking-tight text-[#35251f] md:text-5xl">
+            <h2 className="font-sans text-4xl font-bold leading-tight tracking-tight text-[#35251f] md:text-5xl">
               Why Nashik
               <br />
               Holds Special Significance
@@ -308,16 +355,16 @@ export default function AboutPage() {
 
             <div className="mt-7 h-[2px] w-16 bg-[#c49a70]" />
 
-            <p className="mt-7 text-base leading-8 text-[#796b60]">
+            <p className="mt-7 text-gray-700 text-base leading-8 text-[#796b60]">
               Nashik stands on the Godavari, often called the Dakshin
               Ganga, the Ganga of the South. Trimbakeshwar, near the
-              river&apos;s source, shares in the Kumbh tradition and
+              river's source, shares in the Kumbh tradition and
               is home to one of the twelve Jyotirlingas.
             </p>
 
-            <p className="mt-5 text-base leading-8 text-[#796b60]">
+            <p className="mt-5 text-gray-700 text-base leading-8 text-[#796b60]">
               Panchavati and Ramkund are closely associated with
-              Lord Ram&apos;s time in exile. Pilgrims gather here to
+              Lord Ram's time in exile. Pilgrims gather here to
               take a holy dip, offer prayers and seek spiritual
               purification.
             </p>
@@ -327,15 +374,11 @@ export default function AboutPage() {
             variants={fadeUp}
             className="relative h-[380px] overflow-hidden md:h-[520px]"
           >
-            {godavariImage && (
-              <Image
-                src={godavariImage}
-                alt="Pilgrims bathing in the Godavari at Nashik"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 hover:scale-105"
-              />
-            )}
+            <MediaDisplay
+              media={godavariMedia}
+              alt="Pilgrims bathing in the Godavari at Nashik"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+            />
 
             <div className="absolute bottom-0 left-0 bg-[#432820]/90 px-6 py-4">
               <p className="font-serif text-xl font-medium text-white">
@@ -359,15 +402,11 @@ export default function AboutPage() {
             variants={fadeUp}
             className="relative h-[400px] overflow-hidden md:h-[540px]"
           >
-            {saintsImage && (
-              <Image
-                src={saintsImage}
-                alt="Saints and spiritual leaders at the Nashik Kumbh"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover object-top transition-transform duration-700 hover:scale-105"
-              />
-            )}
+            <MediaDisplay
+              media={saintsMedia}
+              alt="Saints and spiritual leaders at the Nashik Kumbh"
+              className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 hover:scale-105"
+            />
 
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-7">
               <p className="font-serif text-2xl font-medium text-white">
@@ -377,11 +416,11 @@ export default function AboutPage() {
           </motion.div>
 
           <motion.div variants={fadeUp}>
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#a94f2d] md:text-sm">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#a94f2d] md:text-sm">
               Spiritual Traditions
             </p>
 
-            <h2 className="font-serif text-4xl font-medium leading-tight tracking-tight text-[#35251f] md:text-5xl">
+            <h2 className="font-sans text-4xl font-bold leading-tight tracking-tight text-[#35251f] md:text-5xl">
               Saints, Akharas
               <br />
               &amp; Sacred Traditions
@@ -389,7 +428,7 @@ export default function AboutPage() {
 
             <div className="mt-7 h-[2px] w-16 bg-[#c49a70]" />
 
-            <p className="mt-7 text-base leading-8 text-[#796b60]">
+            <p className="mt-7 text-gray-700 text-base leading-8 text-[#796b60]">
               Saints, Sadhus and spiritual leaders hold an important
               place in the traditions of the Kumbh. They gather to
               share spiritual knowledge, participate in religious
@@ -397,7 +436,7 @@ export default function AboutPage() {
               generations.
             </p>
 
-            <p className="mt-5 text-base leading-8 text-[#796b60]">
+            <p className="mt-5 text-gray-700 text-base leading-8 text-[#796b60]">
               Akharas are traditional religious orders that represent
               different spiritual lineages. Their processions and
               participation in the sacred bathing ceremonies form
@@ -410,7 +449,7 @@ export default function AboutPage() {
                 A Tradition of Spiritual Wisdom
               </h3>
 
-              <p className="mt-3 text-sm leading-7 text-[#796b60]">
+              <p className="mt-3 text-sm text-gray-700 leading-6 text-[#796b60]">
                 A gathering of spiritual teachers, seekers and
                 devotees united by centuries of religious heritage.
               </p>
@@ -431,21 +470,21 @@ export default function AboutPage() {
           >
             <motion.p
               variants={fadeUp}
-              className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#a94f2d] md:text-sm"
+              className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#a94f2d] md:text-sm"
             >
               Discover The City
             </motion.p>
 
             <motion.h2
               variants={fadeUp}
-              className="font-serif text-4xl font-medium leading-tight tracking-tight text-[#35251f] md:text-5xl"
+              className="font-sans text-4xl font-bold leading-tight tracking-tight text-[#35251f] md:text-5xl"
             >
               Explore Nashik
             </motion.h2>
 
             <motion.p
               variants={fadeUp}
-              className="mt-5 max-w-xl text-base leading-8 text-[#796b60]"
+              className="mt-5 max-w-xl text-gray-700 text-base leading-6 text-[#796b60]"
             >
               Beyond the Kumbh, discover the sacred temples,
               ancient caves and cultural heritage of Nashik.
@@ -460,7 +499,7 @@ export default function AboutPage() {
             className="grid items-stretch gap-7 sm:grid-cols-2 lg:grid-cols-4"
           >
             {places.map((place) => {
-              const imageUrl = getImage(place.imageTitle);
+              const media = getMedia(place.imageTitle);
 
               return (
                 <motion.div
@@ -470,25 +509,21 @@ export default function AboutPage() {
                 >
                   <Card className="group h-full gap-0 overflow-hidden rounded-none border-0 bg-[#faf7f1] py-0 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
                     <div className="relative h-[280px] shrink-0 overflow-hidden">
-                      {imageUrl && (
-                        <Image
-                          src={imageUrl}
-                          alt={place.name}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 25vw"
-                          className="object-cover transition-transform duration-700 group-hover:scale-110"
-                        />
-                      )}
+                      <MediaDisplay
+                        media={media}
+                        alt={place.name}
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-70" />
                     </div>
 
                     <CardContent className="flex flex-1 flex-col border-b-2 border-transparent p-6 transition-colors duration-300 group-hover:border-[#a94f2d]">
-                      <h3 className="font-serif text-2xl font-medium text-[#35251f] transition-colors group-hover:text-[#a94f2d]">
+                      <h3 className="font-serif text-2xl font-bold text-[#35251f] transition-colors group-hover:text-[#a94f2d]">
                         {place.name}
                       </h3>
 
-                      <p className="mt-3 flex-1 text-sm leading-7 text-[#796b60]">
+                      <p className="mt-3 flex-1 text-sm text-gray-700 leading-6 text-[#796b60]">
                         {place.description}
                       </p>
                     </CardContent>
@@ -499,6 +534,7 @@ export default function AboutPage() {
           </motion.div>
         </div>
       </section>
+
     </main>
   );
 }
