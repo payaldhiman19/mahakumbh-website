@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -69,7 +70,6 @@ const formatDate = (date: string) =>
 const relation = (b: Booking) => (b.forWhom === "Other" ? b.relationOther : b.forWhom) ?? "";
 
 // Cloudinary URL tricks: small square thumbnail, and a force-download link for printing
-const thumb = (url: string) => url.replace("/upload/", "/upload/w_80,h_80,c_fill/");
 const download = (url: string) => url.replace("/upload/", "/upload/fl_attachment/");
 
 const details = (b: Booking): [string, string | undefined][] => [
@@ -92,11 +92,57 @@ export default function BookingsPage() {
   const [filter, setFilter] = useState<Status | "all">("all");
   const [selected, setSelected] = useState<Booking | null>(null);
 
-  const fetchBookings = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  // const fetchBookings = async () => {
+  //   try {
+  //     setLoading(true);
+  //     setError("");
 
+  //     const response = await fetch("/api/booking");
+  //     const result = await response.json();
+
+  //     if (!response.ok || !result.success) {
+  //       throw new Error(result.message || "Failed to fetch bookings");
+  //     }
+
+  //     setBookings(result.data);
+  //   } catch (err) {
+  //     setError(err instanceof Error ? err.message : "Something went wrong");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   fetchBookings();
+  // }, []);
+
+
+
+  const fetchBookings = async () => {
+  try {
+    setLoading(true);
+    setError("");
+
+    const response = await fetch("/api/booking");
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to fetch bookings");
+    }
+
+    setBookings(result.data);
+  } catch (err) {
+    setError(err instanceof Error ? err.message : "Something went wrong");
+  } finally {
+    setLoading(false);
+  }
+};
+
+useEffect(() => {
+  let cancelled = false;
+
+  const loadBookings = async () => {
+    try {
       const response = await fetch("/api/booking");
       const result = await response.json();
 
@@ -104,17 +150,28 @@ export default function BookingsPage() {
         throw new Error(result.message || "Failed to fetch bookings");
       }
 
-      setBookings(result.data);
+      if (!cancelled) {
+        setBookings(result.data);
+        setError("");
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      if (!cancelled) {
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      }
     } finally {
-      setLoading(false);
+      if (!cancelled) {
+        setLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
+  loadBookings();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
 
   // Update the UI straight away, and undo it if the server says no
   async function updateStatus(id: string, status: Status) {
@@ -326,11 +383,14 @@ export default function BookingsPage() {
                 {selected.status}
               </Badge>
 
-              <img
-                src={selected.photoUrl}
-                alt={selected.personName}
-                className="max-h-80 w-full rounded-lg bg-[#faf7f0] object-contain"
-              />
+             <Image
+  src={selected.photoUrl}
+  alt={selected.personName}
+  width={800}
+  height={600}
+  unoptimized
+  className="max-h-80 w-full rounded-lg bg-[#faf7f0] object-contain"
+/>
 
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 {details(selected)

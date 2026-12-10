@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Mail, ArrowUpRight } from "lucide-react";
 
@@ -61,7 +62,7 @@ const logoImage = (result.data || []).find(
           <div>
             <Link href="/" className="inline-block">
               {logo && (
-                <img
+                <Image
                   src={logo}
                   alt="Mahakumbh Logo"
                   width={170}

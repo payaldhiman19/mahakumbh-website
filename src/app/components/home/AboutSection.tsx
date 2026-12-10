@@ -150,7 +150,7 @@ export default function AboutSection() {
             className="mt-4 text-base text-gray-700 leading-8 text-[#786f63]"
           >
             At Nashik–Trimbakeshwar, the sacred banks of the
-           Godavari River hold a special place in India's
+           Godavari River hold a special place in India{"'"}s
            spiritual heritage. As the upcoming Simhastha
            Kumbh Mela 2027 approaches, this holy region
            prepares to welcome devotees from across the country.

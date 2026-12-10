@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Mail, RefreshCw, Search } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { RefreshCw, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -60,10 +60,41 @@ export default function MessagesPage() {
       setLoading(false);
     }
   };
+useEffect(() => {
+  let cancelled = false;
 
-  useEffect(() => {
-    fetchContacts();
-  }, []);
+  const loadContacts = async () => {
+    try {
+      const response = await fetch("/api/contact");
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to fetch messages");
+      }
+
+      if (!cancelled) {
+        setContacts(result.data);
+        setError("");
+      }
+    } catch (err) {
+      if (!cancelled) {
+        setError(
+          err instanceof Error ? err.message : "Something went wrong"
+        );
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  };
+
+  loadContacts();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   const query = search.toLowerCase();
   const filtered = contacts.filter((c) =>

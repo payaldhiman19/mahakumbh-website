@@ -3,7 +3,7 @@ import cloudinary from "@/lib/cloudinary";
 import connectDB from "@/lib/db";
 import { getAdmin } from "@/lib/auth";
 import ImageModel from "@/models/image";
-
+import type { UploadApiResponse } from "cloudinary";
 
 const PAGES = ["home", "about", "events", "gallery", "unsorted"];
 
@@ -145,19 +145,24 @@ export async function POST(req: NextRequest) {
 
       uploadedMediaType = mediaType;
 
-      const uploaded = await new Promise<any>((resolve, reject) => {
-        cloudinary.uploader
+const uploaded = await new Promise<UploadApiResponse>((resolve, reject) => {        cloudinary.uploader
           .upload_stream(
             {
               folder: "mahakumbh",
               resource_type: mediaType === "video" ? "video" : "image",
             },
-            (error, result) => {
-              if (error || !result) {
-                reject(error || new Error("Cloudinary upload failed"));
-              } else {
-                resolve(result);
-              }
+           (error, result) => {
+  if (error) {
+    reject(error);
+    return;
+  }
+
+  if (!result) {
+    reject(new Error("Cloudinary upload failed"));
+    return;
+  }
+
+        resolve(result);
             }
           )
           .end(buffer);

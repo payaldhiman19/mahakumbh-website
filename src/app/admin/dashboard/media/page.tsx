@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-
+import Image from "next/image";
 const API = "/api/admin/images";
 
 const PAGES: Record<string, { label: string; slots: { key: string; label: string }[] }> = {
@@ -58,6 +58,36 @@ type Img = {
 
 type Target = { page: string; slot: string; label: string };
 
+function MediaPreview({
+  item,
+  className = "",
+}: {
+  item: Img;
+  className?: string;
+}) {
+  if (item.mediaType === "video") {
+    return (
+      <video
+        src={item.imageUrl}
+        controls
+        playsInline
+        className={className}
+      />
+    );
+  }
+
+  return (
+  <Image
+    src={item.imageUrl}
+    alt={item.altText || item.title}
+    width={1200}
+    height={800}
+    unoptimized
+    className={className}
+  />
+);
+}
+
 export default function MediaPage() {
   const [tab, setTab] = useState("home");
   const [images, setImages] = useState<Img[]>([]);
@@ -79,6 +109,40 @@ export default function MediaPage() {
 
   const fileRef = useRef<HTMLInputElement>(null);
 
+
+  useEffect(() => {
+  let cancelled = false;
+
+  const loadInitialMedia = async () => {
+    try {
+      const res = await fetch(API, { cache: "no-store" });
+      const j = await res.json();
+
+      if (!res.ok) {
+        throw new Error(j?.message || "Failed to load media");
+      }
+
+      if (!cancelled) {
+        setImages(j.data || []);
+      }
+    } catch {
+      if (!cancelled) {
+        setError("Failed to load media");
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  };
+
+  loadInitialMedia();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
   const load = useCallback(async () => {
     try {
       const res = await fetch(API, { cache: "no-store" });
@@ -90,10 +154,6 @@ export default function MediaPage() {
       setLoading(false);
     }
   }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const find = (page: string, slot: string) =>
     images.find((i) => i.page === page && i.slot === slot);
@@ -239,28 +299,6 @@ export default function MediaPage() {
     `rounded-md px-3 py-1.5 text-sm ${
       active ? "bg-white font-semibold shadow-sm" : "text-neutral-500"
     }`;
-
-  function MediaPreview({ item, className = "" }: { item: Img; className?: string }) {
-    if (item.mediaType === "video") {
-      return (
-        <video
-          src={item.imageUrl}
-          controls
-          playsInline
-          className={className}
-        />
-      );
-    }
-
-     
-    return (
-      <img
-        src={item.imageUrl}
-        alt={item.altText || item.title}
-        className={className}
-      />
-    );
-  }
 
   return (
     <div className="p-6">

@@ -99,7 +99,7 @@ export default function DevoteesBeyondSection() {
           >
             Mahakumbh 2025 brought people together from across India
             and the world. An extraordinary celebration of faith,
-            unity and India&apos;s timeless spiritual heritage.
+            unity and India{"'"}s timeless spiritual heritage.
           </motion.p>
         </motion.div>
 

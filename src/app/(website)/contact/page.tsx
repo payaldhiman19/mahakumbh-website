@@ -1,7 +1,7 @@
 
 "use client";
-
 import { useState } from "react";
+import type { ChangeEvent, ComponentType, FormEvent } from "react";
 import { motion, type Variants } from "framer-motion";
 import {
   MapPin,
@@ -10,10 +10,8 @@ import {
   Clock,
   Send,
   CheckCircle,
-  ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
-
 const containerVariants: Variants = {
   hidden: {},
   visible: {
@@ -34,7 +32,7 @@ const itemVariants: Variants = {
 
 
 type contact={
-  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
   title: string;
   detail: string;
 }
@@ -71,50 +69,61 @@ export default function ContactUs() {
 const [loading, setLoading] = useState(false);
 const [submitted, setSubmitted] = useState(false);
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+) => {
+  setFormData({
+    ...formData,
+    [e.target.name]: e.target.value,
+  });
+};
 
-  const handleSubmit =async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    try{
-      setLoading(true);
-    const res=await fetch("/api/contact",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
+const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+
+  try {
+    setLoading(true);
+
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
       },
-      body:JSON.stringify(formData)
+      body: JSON.stringify(formData),
     });
-    const data=await res.json();
-    if(!res.ok){
+
+    const data = await res.json();
+
+    if (!res.ok) {
       throw new Error(data.message || "Something went wrong");
     }
+
     toast.success("Message sent successfully!");
+
     setFormData({
-  name: "",
-  email: "",
-  subject: "",
-  message: "",
-});
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+    });
 
-setSubmitted(true);
+    setSubmitted(true);
 
-setTimeout(() => {
-  setSubmitted(false);
-}, 5000);
-    }catch(error:any){
-      console.error("Error submitting form:", error);
-toast.error(error.message || "An error occurred while sending the message.");
-    }finally{
-      setLoading(false);
-    }
-  };
+    setTimeout(() => {
+      setSubmitted(false);
+    }, 5000);
+  } catch (error: unknown) {
+    console.error("Error submitting form:", error);
 
+    const message =
+      error instanceof Error
+        ? error.message
+        : "An error occurred while sending the message.";
+
+    toast.error(message);
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <main className="bg-[#faf7f0]">
 
@@ -138,7 +147,7 @@ toast.error(error.message || "An error occurred while sending the message.");
               variants={itemVariants}
               className="font-serif text-4xl font-bold leading-tight text-[#65432f] md:text-5xl"
             >
-              Let's Start a
+              Let{"'"}s Start a
               <br />
               Conversation
             </motion.h2>
@@ -147,9 +156,9 @@ toast.error(error.message || "An error occurred while sending the message.");
               variants={itemVariants}
               className="mt-5 max-w-md text-base leading-6 text-[#786b5b]"
             >
-              Whether you're planning your visit or looking for
+              Whether you{"'"}re planning your visit or looking for
               information about the sacred gathering, reach out to us.
-              We're happy to assist.
+              We{"'"}re happy to assist.
             </motion.p>
 
             <div className="mt-10 space-y-7">
@@ -192,7 +201,7 @@ toast.error(error.message || "An error occurred while sending the message.");
             </h2>
 
             <p className="mt-3 text-sm leading-7 text-[#857563]">
-              Fill out the form below and we'll get back to you.
+              Fill out the form below and we{"'"}ll get back to you.
             </p>
 
       {submitted ? (

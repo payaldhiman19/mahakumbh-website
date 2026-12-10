@@ -1,4 +1,4 @@
-import mongoose,{Schema,model,models} from "mongoose";
+import mongoose,{model,models} from "mongoose";
 const ContactSchema=new mongoose.Schema({
     name:{
         type:String,

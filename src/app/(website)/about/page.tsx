@@ -269,7 +269,7 @@ export default function AboutPage() {
               className="mt-5 w-full max-w-xl text-left text-base font-medium leading-8 text-white/90 md:text-lg"
             >
               A timeless celebration of faith on the sacred banks
-              of the Godavari, rooted in India's rich cultural
+              of the Godavari, rooted in India{"'"}s rich cultural
               heritage and centuries-old spiritual traditions.
             </motion.p>
           </div>
@@ -336,7 +336,7 @@ export default function AboutPage() {
 
             <p className="mt-5 text-gray-700 text-base leading-8 text-[#796b60]">
               More than a religious gathering, it is an expression
-              of India's living traditions, where faith, culture
+              of India{"'"}s living traditions, where faith, culture
               and community come together along the banks of the
               Godavari.
             </p>
@@ -393,7 +393,7 @@ export default function AboutPage() {
           >
             Legend tells that drops of this nectar fell at four
             sacred locations: Prayagraj, Haridwar, Ujjain and
-            Nashik. Nashik's Kumbh is held when Jupiter enters
+            Nashik. Nashik{"'"}s Kumbh is held when Jupiter enters
             Leo (Simha), which is why it is called the Simhastha.
           </motion.p>
         </motion.div>
@@ -424,13 +424,13 @@ export default function AboutPage() {
             <p className="mt-7 text-gray-700 text-base leading-8 text-[#796b60]">
               Nashik stands on the Godavari, often called the Dakshin
               Ganga, the Ganga of the South. Trimbakeshwar, near the
-              river's source, shares in the Kumbh tradition and
+              river{"'"}s source, shares in the Kumbh tradition and
               is home to one of the twelve Jyotirlingas.
             </p>
 
             <p className="mt-5 text-gray-700 text-base leading-8 text-[#796b60]">
               Panchavati and Ramkund are closely associated with
-              Lord Ram's time in exile. Pilgrims gather here to
+              Lord Ram{"'"}s time in exile. Pilgrims gather here to
               take a holy dip, offer prayers and seek spiritual
               purification.
             </p>

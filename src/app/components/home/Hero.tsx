@@ -143,7 +143,7 @@ useEffect(() => {
         >
 
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0c783] md:text-sm">
-            The World's Largest Spiritual Gathering
+            The World{"'"}s Largest Spiritual Gathering
           </p>
         </motion.div>
 

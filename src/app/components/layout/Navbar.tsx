@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { motion, type Variants } from "framer-motion";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   Sheet,
   SheetClose,
@@ -114,7 +115,7 @@ const logoImage = (result.data || []).find(
         <motion.div variants={logoVariants}>
           <Link href="/" className="flex flex-col">
             {logo && (
-              <img
+              <Image
                 src={logo}
                 alt="Mahakumbh Logo"
                 width={170}

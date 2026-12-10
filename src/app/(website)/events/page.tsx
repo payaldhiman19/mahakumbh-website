@@ -349,7 +349,6 @@ function HeroSection({
 
           <p className="mt-5 max-w-xl text-base leading-7 text-white/85 md:text-lg">
             A sacred gathering along the Godavari, bringing together pilgrims,
-            saints and akhadas for one of India&apos;s most significant Kumbh
             traditions.
           </p>
 

@@ -31,8 +31,8 @@ export default function NotFound() {
           This page is off the path.
         </h1>
         <p className="mx-auto mt-5 max-w-lg text-base leading-7 text-[#786f63] sm:text-lg">
-          The page you&apos;re looking for may have moved or no longer exists.
-          Let&apos;s guide you back to the Mahakumbh journey.
+          The page you{"'"}re looking for may have moved or no longer exists.
+          Let{"'"}s guide you back to the Mahakumbh journey.
         </p>
 
         <div className="mt-9 flex flex-wrap justify-center gap-3">
