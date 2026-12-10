@@ -252,7 +252,7 @@ export default function MediaPage() {
       );
     }
 
-    // eslint-disable-next-line @next/next/no-img-element
+     
     return (
       <img
         src={item.imageUrl}
