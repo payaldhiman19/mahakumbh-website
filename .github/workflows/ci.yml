@@ -1,19 +1,25 @@
+
 name: Mahakumbh CI
+
 on:
   push:
-   branches:[main]
+    branches:
+      - main
+
   pull_request:
-   branches:[main]
+    branches:
+      - main
 
   workflow_dispatch:
-  
+
 jobs:
-   build-and-check:
-      name:Build and Code checks
-      runs-on: ubuntu-latest
-steps:
-      -name:Checkout repository
-       uses: actions/checkout@v4
+  build:
+    name: Build and Code Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -32,4 +38,3 @@ steps:
 
       - name: Production build
         run: npm run build
-
