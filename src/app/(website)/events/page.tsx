@@ -1,8 +1,13 @@
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, type Variants } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  type Variants,
+} from "framer-motion";
 import {
   CalendarDays,
   MapPin,
@@ -39,15 +44,45 @@ type Highlight = {
   sourcePath: string;
 };
 
+// Cloudinary image optimization
+function getOptimizedImageUrl(url: string) {
+  if (
+    !url.includes("res.cloudinary.com") ||
+    !url.includes("/upload/")
+  ) {
+    return url;
+  }
+
+  const parts = url.split("/upload/");
+
+  if (parts.length !== 2) return url;
+
+  const firstSegment = parts[1].split("/")[0];
+
+  const alreadyOptimized =
+    firstSegment.includes(",") ||
+    /^(w_|h_|c_|f_|q_|ar_|g_|dpr_|e_|fl_|t_)/.test(
+      firstSegment
+    );
+
+  if (alreadyOptimized) return url;
+
+  return `${parts[0]}/upload/f_auto,q_auto/${parts[1]}`;
+}
+
 // Reusable image/video component
 function MediaDisplay({
   media,
   alt,
   className,
+  sizes = "100vw",
+  priority = false,
 }: {
   media?: ImageItem;
   alt: string;
   className: string;
+  sizes?: string;
+  priority?: boolean;
 }) {
   if (!media?.imageUrl) return null;
 
@@ -67,9 +102,12 @@ function MediaDisplay({
   }
 
   return (
-    <img
-      src={media.imageUrl}
-      alt={alt}
+    <Image
+      src={getOptimizedImageUrl(media.imageUrl)}
+      alt={media.altText || alt}
+      fill
+      sizes={sizes}
+      priority={priority}
       className={className}
     />
   );
@@ -80,49 +118,56 @@ const importantDates: ImportantDate[] = [
     date: "31 OCT",
     year: "2026",
     title: "Dhwajarohan",
-    description: "Flag hoisting ceremony marking the beginning of Simhastha.",
+    description:
+      "Flag hoisting ceremony marking the beginning of Simhastha.",
     icon: Flag,
   },
   {
     date: "15 JUN",
     year: "2027",
     title: "Main Mela Period Begins",
-    description: "The major pilgrimage period officially begins.",
+    description:
+      "The major pilgrimage period officially begins.",
     icon: CalendarDays,
   },
   {
     date: "29 JUL",
     year: "2027",
     title: "Nagar Pradakshina",
-    description: "Traditional procession around Nashik before the Amrut Snans.",
+    description:
+      "Traditional procession around Nashik before the Amrut Snans.",
     icon: Users,
   },
   {
     date: "02 AUG",
     year: "2027",
     title: "First Amrut Snan",
-    description: "The first major sacred bathing occasion at Nashik.",
+    description:
+      "The first major sacred bathing occasion at Nashik.",
     icon: Waves,
   },
   {
     date: "31 AUG",
     year: "2027",
     title: "Second Amrut Snan",
-    description: "The second major bathing occasion of Simhastha.",
+    description:
+      "The second major bathing occasion of Simhastha.",
     icon: Waves,
   },
   {
     date: "11–12 SEP",
     year: "2027",
     title: "Third Amrut Snan",
-    description: "11 September at Nashik and 12 September at Trimbakeshwar.",
+    description:
+      "11 September at Nashik and 12 September at Trimbakeshwar.",
     icon: Waves,
   },
   {
     date: "24 JUL",
     year: "2028",
     title: "Dhwajavatarana",
-    description: "The flag-lowering ceremony marks the conclusion of Simhastha.",
+    description:
+      "The flag-lowering ceremony marks the conclusion of Simhastha.",
     icon: Flag,
   },
 ];
@@ -146,14 +191,20 @@ const highlights: Highlight[] = [
   },
 ];
 
-const viewportOnce = { once: true, margin: "-80px" } as const;
+const viewportOnce = {
+  once: true,
+  margin: "-80px",
+} as const;
 
 const fadeUpVariants: Variants = {
   hidden: { opacity: 0, y: 25 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
+    transition: {
+      duration: 0.6,
+      ease: "easeOut",
+    },
   },
 };
 
@@ -162,7 +213,10 @@ const slideInRightVariants: Variants = {
   visible: {
     opacity: 1,
     x: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
+    transition: {
+      duration: 0.6,
+      ease: "easeOut",
+    },
   },
 };
 
@@ -171,13 +225,20 @@ const staggeredCardVariants: Variants = {
   visible: (index: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, delay: index * 0.12 },
+    transition: {
+      duration: 0.5,
+      delay: index * 0.12,
+    },
   }),
 };
 
 const timelineItemVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.15 } },
+  visible: {
+    transition: {
+      staggerChildren: 0.15,
+    },
+  },
 };
 
 const timelineIconVariants: Variants = {
@@ -194,7 +255,10 @@ const timelineCardVariants: Variants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: "easeOut" },
+    transition: {
+      duration: 0.5,
+      ease: "easeOut",
+    },
   },
 };
 
@@ -203,7 +267,10 @@ type GoldTagProps = {
   className?: string;
 };
 
-function GoldTag({ children, className = "" }: GoldTagProps) {
+function GoldTag({
+  children,
+  className = "",
+}: GoldTagProps) {
   return (
     <Badge
       className={`rounded-none border-0 bg-[#d9a653] px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[#302015] ${className}`}
@@ -244,13 +311,19 @@ function SectionHeading({
 }
 
 // Hero Section
-function HeroSection({ media }: { media?: ImageItem }) {
+function HeroSection({
+  media,
+}: {
+  media?: ImageItem;
+}) {
   return (
     <section className="relative flex min-h-[750px] items-center overflow-hidden bg-cover bg-center md:min-h-[790px]">
       <MediaDisplay
         media={media}
         alt="A large gathering of pilgrims at a Kumbh Mela"
         className="absolute inset-0 h-full w-full object-cover"
+        sizes="100vw"
+        priority
       />
 
       <div className="absolute inset-0 bg-gradient-to-r from-[#29180f]/90 via-[#392317]/65 to-[#392317]/10" />
@@ -269,7 +342,9 @@ function HeroSection({ media }: { media?: ImageItem }) {
 
           <h1 className="mt-7 font-sans font-bold text-5xl leading-[1.1] text-white md:text-7xl">
             Nashik–Trimbakeshwar
-            <span className="block text-[#efc47e]">Simhastha 2027</span>
+            <span className="block text-[#efc47e]">
+              Simhastha 2027
+            </span>
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-7 text-white/85 md:text-lg">
@@ -296,7 +371,11 @@ function HeroSection({ media }: { media?: ImageItem }) {
 }
 
 // Gathering Section
-function GatheringSection({ media }: { media?: ImageItem }) {
+function GatheringSection({
+  media,
+}: {
+  media?: ImageItem;
+}) {
   return (
     <section className="px-6 py-20 md:px-12 lg:px-20">
       <div className="mx-auto max-w-7xl">
@@ -320,6 +399,7 @@ function GatheringSection({ media }: { media?: ImageItem }) {
               media={media}
               alt="A sacred river pilgrimage gathering"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              sizes="(min-width: 1024px) 65vw, 100vw"
             />
 
             <div className="absolute inset-0 bg-gradient-to-t from-[#21150e]/95 via-[#21150e]/35 to-transparent" />
@@ -384,8 +464,12 @@ function GatheringSection({ media }: { media?: ImageItem }) {
               </div>
 
               <div className="mt-12 border-t border-white/30 pt-7">
-                <p className="font-serif text-7xl text-[#f0c783]">02</p>
-                <p className="mt-1 font-serif text-4xl">August 2027</p>
+                <p className="font-serif text-7xl text-[#f0c783]">
+                  02
+                </p>
+                <p className="mt-1 font-serif text-4xl">
+                  August 2027
+                </p>
 
                 <div className="mt-6 flex items-center gap-2 text-sm text-white/85">
                   <MapPin size={17} className="text-[#f0c783]" />
@@ -405,7 +489,10 @@ type DateItemProps = {
   index: number;
 };
 
-function DateItem({ item, index }: DateItemProps) {
+function DateItem({
+  item,
+  index,
+}: DateItemProps) {
   const Icon = item.icon;
   const isLeft = index % 2 === 0;
 
@@ -427,7 +514,9 @@ function DateItem({ item, index }: DateItemProps) {
       <motion.div
         variants={timelineCardVariants}
         className={`ml-16 md:ml-0 ${
-          isLeft ? "md:col-start-1 md:text-right" : "md:col-start-2"
+          isLeft
+            ? "md:col-start-1 md:text-right"
+            : "md:col-start-2"
         }`}
       >
         <Card className="group relative gap-0 overflow-hidden rounded-2xl border-[#e4d6bf] bg-[#faf7f0] py-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -435,7 +524,9 @@ function DateItem({ item, index }: DateItemProps) {
             <span
               aria-hidden
               className={`pointer-events-none absolute -top-2 font-serif text-7xl font-bold text-[#a94f2d]/10 ${
-                isLeft ? "right-4 md:left-4 md:right-auto" : "right-4"
+                isLeft
+                  ? "right-4 md:left-4 md:right-auto"
+                  : "right-4"
               }`}
             />
 
@@ -513,7 +604,11 @@ function ImportantDatesSection() {
 
           <ol className="space-y-10 md:space-y-14">
             {importantDates.map((item, index) => (
-              <DateItem key={item.title} item={item} index={index} />
+              <DateItem
+                key={item.title}
+                item={item}
+                index={index}
+              />
             ))}
           </ol>
         </div>
@@ -528,7 +623,11 @@ type LocationCardProps = {
   media?: ImageItem;
 };
 
-function LocationCard({ place, index, media }: LocationCardProps) {
+function LocationCard({
+  place,
+  index,
+  media,
+}: LocationCardProps) {
   return (
     <motion.div
       variants={staggeredCardVariants}
@@ -543,6 +642,7 @@ function LocationCard({ place, index, media }: LocationCardProps) {
             media={media}
             alt={place.title}
             className="absolute inset-0 h-full w-full object-cover"
+            sizes="(min-width: 768px) 50vw, 100vw"
           />
 
           <div className="absolute left-5 top-5">
@@ -607,30 +707,61 @@ export default function EventsPage() {
   const [images, setImages] = useState<ImageItem[]>([]);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchImages = async () => {
       try {
         const response = await fetch(
           "/api/admin/images?page=events",
-          { cache: "no-store" }
+          {
+            cache: "no-store",
+            signal: controller.signal,
+          }
         );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch Events page images");
+        }
 
         const result = await response.json();
 
-        if (response.ok) {
-          setImages(result.data || []);
-        }
+        setImages(
+          Array.isArray(result.data) ? result.data : []
+        );
       } catch (error) {
+        if (
+          error instanceof Error &&
+          error.name === "AbortError"
+        ) {
+          return;
+        }
+
         console.error("Failed to fetch images:", error);
       }
     };
 
     fetchImages();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
+  // Create a lookup map for image slots.
+  const imagesBySlot = useMemo(() => {
+    const map = new Map<string, ImageItem>();
+
+    images.forEach((image) => {
+      if (image.page === "events" && !map.has(image.slot)) {
+        map.set(image.slot, image);
+      }
+    });
+
+    return map;
+  }, [images]);
+
   const getMedia = (slot: string) =>
-    images.find(
-      (i) => i.page === "events" && i.slot === slot
-    );
+    imagesBySlot.get(slot);
 
   return (
     <main className="overflow-hidden bg-[#faf7f0] text-[#29251f]">

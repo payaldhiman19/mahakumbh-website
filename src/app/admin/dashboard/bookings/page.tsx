@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageCircle, RefreshCw, Search } from "lucide-react";
+import {  Eye,RefreshCw, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -184,25 +184,27 @@ export default function BookingsPage() {
         ))}
       </div>
 
+     
       {/* Table */}
       <Card className="mt-4 gap-0 overflow-hidden py-0">
         <Table>
           <TableHeader>
             <TableRow className="bg-[#f6e8d8]/40">
-              <TableHead className="w-16">Photo</TableHead>
               <TableHead>Customer</TableHead>
               <TableHead className="hidden md:table-cell">Booked for</TableHead>
               <TableHead>Package</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="hidden text-right md:table-cell">Date</TableHead>
+              <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
 
           <TableBody>
+            {/* Loading */}
             {loading &&
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i}>
-                  {Array.from({ length: 6 }).map((_, j) => (
+                  {Array.from({ length: 7 }).map((_, j) => (
                     <TableCell key={j}>
                       <Skeleton className="h-4 w-full" />
                     </TableCell>
@@ -210,9 +212,10 @@ export default function BookingsPage() {
                 </TableRow>
               ))}
 
+            {/* Error */}
             {!loading && error && (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center">
+                <TableCell colSpan={7} className="py-10 text-center">
                   <p className="text-sm text-red-600">{error}</p>
                   <Button variant="link" onClick={fetchBookings}>
                     Try again
@@ -221,29 +224,32 @@ export default function BookingsPage() {
               </TableRow>
             )}
 
+            {/* Empty state */}
             {!loading && !error && filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-sm text-[#786f63]">
-                  {bookings.length === 0 ? "No bookings yet" : "No bookings match your filters"}
+                <TableCell
+                  colSpan={7}
+                  className="py-10 text-center text-sm text-[#786f63]"
+                >
+                  {bookings.length === 0
+                    ? "No bookings yet"
+                    : "No bookings match your filters"}
                 </TableCell>
               </TableRow>
             )}
 
+            {/* Booking rows */}
             {!loading &&
               !error &&
               filtered.map((b) => (
-                <TableRow key={b._id} onClick={() => setSelected(b)} className="cursor-pointer">
-                  <TableCell>
-                    <img
-                      src={thumb(b.photoUrl)}
-                      alt={b.personName}
-                      className="size-10 rounded-md object-cover"
-                    />
-                  </TableCell>
+                <TableRow key={b._id}>
+            
+
                   <TableCell>
                     <p className="font-medium">{b.name}</p>
                     <p className="text-xs text-[#786f63]">{b.phone}</p>
                   </TableCell>
+
                   <TableCell className="hidden md:table-cell">
                     <p>{b.personName}</p>
                     <p className="text-xs text-[#786f63]">
@@ -251,16 +257,22 @@ export default function BookingsPage() {
                       {b.city ? ` · ${b.city}` : ""}
                     </p>
                   </TableCell>
+
                   <TableCell>
-                    <Badge variant="outline" className={PACKAGE_STYLES[b.package]}>
+                    <Badge
+                      variant="outline"
+                      className={PACKAGE_STYLES[b.package]}
+                    >
                       {cap(b.package)} · ₹{b.price}
                     </Badge>
                   </TableCell>
+
                   <TableCell>
                     <select
                       value={b.status}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => updateStatus(b._id, e.target.value as Status)}
+                      onChange={(e) =>
+                        updateStatus(b._id, e.target.value as Status)
+                      }
                       className={`rounded-full border px-3 py-1 text-xs font-medium capitalize ${STATUS_STYLES[b.status]}`}
                     >
                       {STATUSES.map((s) => (
@@ -270,8 +282,21 @@ export default function BookingsPage() {
                       ))}
                     </select>
                   </TableCell>
+
                   <TableCell className="hidden text-right text-[#786f63] md:table-cell">
                     {formatDate(b.createdAt)}
+                  </TableCell>
+
+                  {/* Preview button */}
+                  <TableCell className="text-right">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setSelected(b)}
+                      title="view booking details"
+                    >
+                     <Eye size={18}/>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -279,14 +304,19 @@ export default function BookingsPage() {
         </Table>
       </Card>
 
-      {/* Full details */}
-      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+      {/* Booking details dialog */}
+      <Dialog
+        open={!!selected}
+        onOpenChange={(open) => !open && setSelected(null)}
+      >
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           {selected && (
             <>
               <DialogHeader>
                 <DialogTitle>{selected.personName}</DialogTitle>
-                <DialogDescription>Booked on {formatDate(selected.createdAt)}</DialogDescription>
+                <DialogDescription>
+                  Booked on {formatDate(selected.createdAt)}
+                </DialogDescription>
               </DialogHeader>
 
               <Badge
@@ -315,21 +345,16 @@ export default function BookingsPage() {
 
               {selected.message && (
                 <div className="text-sm">
-                  <p className="text-xs text-[#786f63]">Message or prayer</p>
-                  <p className="mt-0.5 whitespace-pre-wrap leading-6">{selected.message}</p>
+                  <p className="text-xs text-[#786f63]">
+                    Message or prayer
+                  </p>
+                  <p className="mt-0.5 whitespace-pre-wrap leading-6">
+                    {selected.message}
+                  </p>
                 </div>
               )}
 
               <div className="flex flex-wrap gap-3">
-                <a
-                  href={`https://wa.me/91${selected.phone}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={buttonVariants({ className: "bg-emerald-600 hover:bg-emerald-700" })}
-                >
-                  <MessageCircle size={16} />
-                  WhatsApp
-                </a>
                 <a
                   href={download(selected.photoUrl)}
                   className={buttonVariants({ variant: "outline" })}
@@ -341,6 +366,7 @@ export default function BookingsPage() {
           )}
         </DialogContent>
       </Dialog>
+
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 type Experience = {
   title: string;
   description: string;
-  sourcePath: string;
+  slot: string;
   category: string;
   href: string;
 };
@@ -25,7 +25,7 @@ const experiences: Experience[] = [
     title: "Amrit Snan",
     description:
       "A sacred ritual bath at the holy confluence, symbolising spiritual purification.",
-    sourcePath: "amrit-snan", // was "events/amritsanan.jpg"
+    slot: "amrit-snan", // was "events/amritsanan.jpg"
     category: "Sacred Ritual",
     href: "/events",
   },
@@ -33,7 +33,7 @@ const experiences: Experience[] = [
     title: "Ganga Aarti",
     description:
       "A devotional ceremony of light, prayers and gratitude beside the sacred river.",
-    sourcePath: "ganga-aarti", // was "events/gangaarti.jpg"
+    slot: "ganga-aarti", // was "events/gangaarti.jpg"
     category: "Spiritual Tradition",
     href: "/events",
   },
@@ -41,7 +41,7 @@ const experiences: Experience[] = [
     title: "Kalpvas",
     description:
       "A period of spiritual discipline, meditation and devotion on the riverbanks.",
-    sourcePath: "kalpvas", // was "events/kalpvas.jpg"
+    slot: "kalpvas", // was "events/kalpvas.jpg"
     category: "Ancient Tradition",
     href: "/events",
   },
@@ -91,29 +91,42 @@ export default function EventsSection() {
   const [images, setImages] = useState<ImageItem[]>([]);
 
   useEffect(() => {
-    const fetchImages = async () => {
-      try {
-const response = await fetch("/api/admin/images?page=home");
-        if (!response.ok) {
-          throw new Error("Failed to fetch images");
-        }
+  const controller = new AbortController();
 
-        const result = await response.json();
-        setImages(result.data ?? []);
-      } catch (error) {
-        console.error("Error fetching EventsSection images:", error);
+  const fetchImages = async () => {
+    try {
+      const response = await fetch("/api/admin/images?page=home", {
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch images");
       }
-    };
 
-    fetchImages();
-  }, []);
+      const result = await response.json();
+
+      if (Array.isArray(result.data)) {
+        setImages(result.data);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
+
+      console.error("Error fetching EventsSection images:", error);
+    }
+  };
+
+  fetchImages();
+
+  return () => controller.abort();
+}, []);
 
 const getImage = (slot: string) =>
   images.find((i) => i.page === "home" && i.slot === slot)?.imageUrl;
   return (
     <section className="bg-[#f1eadd] px-6 py-16 md:py-20">
       <div className="mx-auto max-w-7xl">
-        {/* Section Heading */}
         <div className="mb-12 flex flex-col justify-between gap-6 md:mb-14 md:flex-row md:items-end">
           <motion.div
             variants={containerVariants}
@@ -145,13 +158,6 @@ const getImage = (slot: string) =>
             extraordinary celebration of faith and devotion.
           </motion.p>
           </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-          />
         </div>
 
         {/* Experience Cards */}
@@ -163,7 +169,7 @@ const getImage = (slot: string) =>
           className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3"
         >
           {experiences.map((item) => {
-            const imageUrl = getImage(item.sourcePath);
+            const imageUrl = getImage(item.slot);
 
             return (
               <motion.article

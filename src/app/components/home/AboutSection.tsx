@@ -52,16 +52,41 @@ export default function AboutSection() {
   const [image, setImage] = useState("");
 
   useEffect(() => {
-    fetch("/api/admin/images?page=home")
-      .then((r) => r.json())
-      .then((j) =>
-        setImage(
-          (j.data || []).find((i: { slot: string }) => i.slot === "essence")
-            ?.imageUrl || ""
-        )
-      )
-      .catch(() => {});
-  }, []);
+  const controller = new AbortController();
+
+  const fetchImage = async () => {
+    try {
+      const response = await fetch("/api/admin/images?page=home", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch About section image");
+      }
+
+      const result = await response.json();
+
+      if (Array.isArray(result.data)) {
+        const media = result.data.find(
+          (item: { slot: string }) => item.slot === "essence"
+        );
+
+        setImage(media?.imageUrl || "");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
+
+      console.error("Failed to fetch About section image:", error);
+    }
+  };
+
+  fetchImage();
+
+  return () => controller.abort();
+}, []);
   return (
     <section className="bg-[#faf7f0] px-6 py-16 md:py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2 md:gap-12">

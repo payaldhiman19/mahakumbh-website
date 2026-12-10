@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
+import Image from "next/image";
 
 type ImageItem = {
   page: string;
@@ -12,7 +13,6 @@ type ImageItem = {
   mediaType?: "image" | "video";
 };
 
-// Background animation
 const backgroundVariants: Variants = {
   hidden: { scale: 1.08 },
   visible: {
@@ -54,27 +54,39 @@ const itemVariants: Variants = {
 export default function Hero() {
 const [heroMedia, setHeroMedia] = useState<ImageItem | null>(null);
 useEffect(() => {
+  const controller = new AbortController();
   const fetchHeroMedia = async () => {
     try {
       const response = await fetch("/api/admin/images?page=home", {
         cache: "no-store",
+        signal:controller.signal,
       });
+         if (!response.ok) {
+        throw new Error("Failed to fetch hero media");
+      }
 
       const result = await response.json();
 
-      if (response.ok) {
-        const media = (result.data || []).find(
+     
+      if (Array.isArray(result.data)) {
+        const media = result.data.find(
           (item: ImageItem) => item.slot === "hero"
         );
 
-        if (media) setHeroMedia(media);
+        setHeroMedia(media || null);
       }
     } catch (error) {
-      console.error("Failed to fetch hero media:", error);
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
+      console.error("failed to fetch hero media :",error)
     }
   };
 
   fetchHeroMedia();
+  return ()=>{
+    controller.abort();
+  }
 }, []);
 
   return (
@@ -90,25 +102,28 @@ useEffect(() => {
     muted
     loop
     playsInline
-    preload="auto"
+    preload="metadata"
     className="absolute inset-0 h-full w-full object-cover"
   >
     <source src={heroMedia.imageUrl} type="video/mp4" />
     Your browser does not support video.
   </motion.video>
-) : (
+) : heroMedia?.imageUrl ? (
   <motion.div
     variants={backgroundVariants}
     initial="hidden"
     animate="visible"
-    className="absolute inset-0 bg-cover bg-center"
-    style={{
-      backgroundImage: heroMedia?.imageUrl
-        ? `url("${heroMedia.imageUrl}")`
-        : "none",
-    }}
+    className="absolute inset-0">
+    <Image
+      src={heroMedia.imageUrl}
+      alt="Mahakumbh spiritual gathering"
+      fill
+      fetchPriority="high"
+      sizes="100vw"
+      className="object-cover object-center"
   />
-)}
+</motion.div>
+):null}
     <div className="absolute inset-0 bg-gradient-to-r from-[#1b100b]/90 via-[#24130e]/65 to-black/20" />
     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
 

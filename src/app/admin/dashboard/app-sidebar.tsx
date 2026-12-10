@@ -2,7 +2,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { CalendarCheck, ImageIcon, LayoutDashboard, MessageSquare } from "lucide-react";
 import {
   Sidebar,
@@ -27,16 +29,73 @@ const items = [
 export default function AppSidebar() {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  
+  const [logo, setLogo] = useState<string | null>(null);
+
+useEffect(() => {
+  const controller = new AbortController();
+
+  const fetchLogo = async () => {
+    try {
+      const response = await fetch("/api/admin/images?page=gallery", {
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch logo");
+      }
+
+      const result = await response.json();
+
+      if (Array.isArray(result.data)) {
+        const logoItem = result.data.find(
+          (item: { title: string }) => item.title === "Logo"
+        );
+
+        setLogo(logoItem?.imageUrl || null);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      console.error("Failed to fetch logo:", error);
+    }
+  };
+
+  fetchLogo();
+
+  return () => controller.abort();
+}, []);
+
 
   const isActive = (href: string) =>
     href === "/admin/dashboard" ? pathname === href : pathname.startsWith(href);
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border px-6 py-6 group-data-[collapsible=icon]:hidden">
-        <h1 className="text-xl font-bold tracking-wide">MahaKumbh</h1>
-      </SidebarHeader>
-
+  <Sidebar collapsible="icon">
+  <SidebarHeader className="border-b border-sidebar-border px-2 py-5">
+  <Link href="/admin/dashboard" className="flex items-center justify-center">
+    {logo && (
+      <>
+        {/* Full logo when expanded */}
+        <Image
+          src={logo}
+          alt="Mahakumbh"
+          width={150}
+          height={55}
+          className="h-12 w-auto object-contain group-data-[collapsible=icon]:hidden"
+        />
+        <div className="hidden h-10 w-10 overflow-hidden group-data-[collapsible=icon]:block">
+          <Image
+            src={logo}
+            alt="Mahakumbh icon"
+            width={150}
+            height={55}
+            className="h-full w-full object-cover object-left"
+          />
+        </div>
+      </>
+    )}
+  </Link>
+</SidebarHeader>
       <SidebarContent>
        <SidebarGroup>
   <SidebarMenu className="gap-3">

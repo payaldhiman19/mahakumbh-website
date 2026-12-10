@@ -1,9 +1,9 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
+import Image from "next/image";
 
 type Place = {
   name: string;
@@ -19,14 +19,45 @@ type ImageItem = {
   mediaType?: "image" | "video";
 };
 
+// Existing Cloudinary transformations are preserved.
+function getOptimizedImageUrl(url: string) {
+  if (
+    !url.includes("res.cloudinary.com") ||
+    !url.includes("/upload/")
+  ) {
+    return url;
+  }
+
+  const parts = url.split("/upload/");
+
+  if (parts.length !== 2) return url;
+
+  const firstSegment = parts[1].split("/")[0];
+
+  const alreadyOptimized =
+    firstSegment.includes(",") ||
+    /^(w_|h_|c_|f_|q_|ar_|g_|dpr_|e_|fl_|t_)/.test(
+      firstSegment
+    );
+
+  if (alreadyOptimized) return url;
+
+  return `${parts[0]}/upload/f_auto,q_auto/${parts[1]}`;
+}
+
+// Reusable image/video component
 function MediaDisplay({
   media,
   alt,
   className,
+  sizes = "100vw",
+  priority = false,
 }: {
   media?: ImageItem;
   alt: string;
   className: string;
+  sizes?: string;
+  priority?: boolean;
 }) {
   if (!media?.imageUrl) return null;
 
@@ -46,9 +77,12 @@ function MediaDisplay({
   }
 
   return (
-    <img
-      src={media.imageUrl}
-      alt={alt}
+    <Image
+      src={getOptimizedImageUrl(media.imageUrl)}
+      alt={media.altText || alt}
+      fill
+      sizes={sizes}
+      priority={priority}
       className={className}
     />
   );
@@ -117,12 +151,18 @@ const staggerContainer = {
 export default function AboutPage() {
   const [images, setImages] = useState<ImageItem[]>([]);
 
+  // Fetch About page images
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchImages = async () => {
       try {
         const response = await fetch(
           "/api/admin/images?page=about",
-          { cache: "no-store" }
+          {
+            cache: "no-store",
+            signal: controller.signal,
+          }
         );
 
         if (!response.ok) {
@@ -130,19 +170,47 @@ export default function AboutPage() {
         }
 
         const result = await response.json();
-        setImages(result.data ?? []);
+
+        setImages(
+          Array.isArray(result.data) ? result.data : []
+        );
       } catch (error) {
-        console.error("Error fetching About page images:", error);
+        if (
+          error instanceof Error &&
+          error.name === "AbortError"
+        ) {
+          return;
+        }
+
+        console.error(
+          "Error fetching About page images:",
+          error
+        );
       }
     };
 
     fetchImages();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
+  // Create a lookup map instead of repeatedly searching the images array.
+  const imagesBySlot = useMemo(() => {
+    const map = new Map<string, ImageItem>();
+
+    images.forEach((image) => {
+      if (image.page === "about" && !map.has(image.slot)) {
+        map.set(image.slot, image);
+      }
+    });
+
+    return map;
+  }, [images]);
+
   const getMedia = (slot: string) =>
-    images.find(
-      (i) => i.page === "about" && i.slot === slot
-    );
+    imagesBySlot.get(slot);
 
   const heroMedia = getMedia(IMAGE_TITLES.hero);
   const introMedia = getMedia(IMAGE_TITLES.intro);
@@ -151,14 +219,14 @@ export default function AboutPage() {
 
   return (
     <main className="overflow-hidden bg-[#faf7f1]">
-
       {/* Hero */}
       <section className="relative flex min-h-[650px] items-center overflow-hidden bg-cover bg-center md:min-h-[780px]">
-
         <MediaDisplay
           media={heroMedia}
           alt="About Simhastha Kumbh"
           className="absolute inset-0 h-full w-full object-cover"
+          sizes="100vw"
+          priority
         />
 
         {/* Background Overlay */}
@@ -174,7 +242,6 @@ export default function AboutPage() {
           className="relative z-10 mx-auto w-full max-w-7xl px-6 py-28 md:px-10"
         >
           <div className="flex w-full max-w-3xl flex-col items-start text-left">
-
             {/* Subtitle */}
             <motion.div
               variants={fadeUp}
@@ -205,7 +272,6 @@ export default function AboutPage() {
               of the Godavari, rooted in India's rich cultural
               heritage and centuries-old spiritual traditions.
             </motion.p>
-
           </div>
         </motion.div>
 
@@ -233,6 +299,7 @@ export default function AboutPage() {
                 media={introMedia}
                 alt="Ramkund on the Godavari river in Nashik"
                 className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                sizes="(min-width: 1024px) 50vw, 100vw"
               />
             </div>
 
@@ -289,8 +356,7 @@ export default function AboutPage() {
           viewport={{ once: true, amount: 0.3 }}
           className="relative mx-auto max-w-4xl text-center"
         >
-          <motion.div variants={fadeUp}>
-          </motion.div>
+          <motion.div variants={fadeUp}></motion.div>
 
           <motion.p
             variants={fadeUp}
@@ -378,6 +444,7 @@ export default function AboutPage() {
               media={godavariMedia}
               alt="Pilgrims bathing in the Godavari at Nashik"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+              sizes="(min-width: 1024px) 50vw, 100vw"
             />
 
             <div className="absolute bottom-0 left-0 bg-[#432820]/90 px-6 py-4">
@@ -406,6 +473,7 @@ export default function AboutPage() {
               media={saintsMedia}
               alt="Saints and spiritual leaders at the Nashik Kumbh"
               className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 hover:scale-105"
+              sizes="(min-width: 1024px) 50vw, 100vw"
             />
 
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-7">
@@ -513,6 +581,7 @@ export default function AboutPage() {
                         media={media}
                         alt={place.name}
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                       />
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-70" />
@@ -534,7 +603,6 @@ export default function AboutPage() {
           </motion.div>
         </div>
       </section>
-
     </main>
   );
 }
