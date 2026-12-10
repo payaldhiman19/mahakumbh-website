@@ -40,6 +40,7 @@
 
 // export default connectDB;
 
+<<<<<<< Updated upstream
 
 
 
@@ -49,6 +50,8 @@
 
 
 
+=======
+>>>>>>> Stashed changes
 import mongoose from "mongoose";
 
 const cached = globalThis as typeof globalThis & {
